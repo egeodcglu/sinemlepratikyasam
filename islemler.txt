@@ -1,0 +1,366 @@
+================================================================================
+SİNEMLE PRATİK YAŞAM — TEKNİK OPTİMİZASYON VE KATALOG İŞLEM RAPORU
+Tarih: 29.11.2026
+Ortam: XAMPP / Apache 2.4.65 (Win64) / PHP 8.5.12 / MySQL + GitHub Pages Statik Çıktı
+================================================================================
+
+BÖLÜM 1 — YEDEKLEME VE GÜVENLİK HAZIRLIĞI
+--------------------------------------------------------------------------------
+- Veritabanı yedeği: backups/db_backup_20261129_144415.sql (70.160 bayt) ve
+  backups/db_backup_pre_lighthouse.sql (227.911 bayt)
+- Proje dosyaları yedeği: backups/project_files_20261129_144442.zip (16.191.527 bayt)
+  ve backups/project_pre_lighthouse_20261129.zip (538 dosya, 30.720.993 bayt)
+- Sunucu yapılandırma yedeği: backups/server_conf_backup/httpd.conf.bak ve php.ini.bak
+- .gitignore güncellenerek config/database.php, backups/, database/*.sql taslakları,
+  scratch/ ve eski geçici önizleme dosyaları Git kapsamı dışında tutuldu;
+  config/database.example.php şablonu eklendi.
+
+
+BÖLÜM 2 — GERÇEKLEŞTİRİLEN OPTİMİZASYONLAR (AYRINTILI TEKNİK KAYIT)
+--------------------------------------------------------------------------------
+
+[1] Apache Önbellekleme (Cache-Control / mod_expires) ve HTTP Sıkıştırma (Brotli & Gzip)
+- Sorunun Adı ve Nedeni:
+  Apache httpd.conf içinde mod_brotli, mod_deflate, mod_expires ve mod_filter
+  kapalıydı; .htaccess dosyasında Cache-Control ve sıkıştırma kuralları yoktu.
+  Bu nedenle style.css (82.334 bayt), HTML (139.904 bayt) ve JS dosyaları
+  sıkıştırılmadan ve önbellek başlığı olmadan aktarılıyordu.
+- Dosyalar:
+  * C:\xampp\htdocs\sinemlepratikyasam\.htaccess
+  * C:\xampp\apache\conf\httpd.conf
+- Değişiklik Öncesi (.htaccess):
+  DirectoryIndex index.php index.html
+  Options -Indexes
+  ServerSignature Off
+  AddDefaultCharset UTF-8
+  <IfModule mod_headers.c>
+      Header set X-Content-Type-Options "nosniff"
+      ...
+  </IfModule>
+- Değişiklik Sonrası (.htaccess & httpd.conf):
+  * httpd.conf üzerinde LoadModule brotli_module, deflate_module, expires_module ve
+    filter_module etkinleştirildi.
+  * .htaccess içine MIME tanımları (webp, woff2, svg+xml), mod_brotli (BROTLI_COMPRESS),
+    mod_deflate (DEFLATE + Vary: Accept-Encoding), mod_expires (1 yıl) ve
+    <FilesMatch> Cache-Control kuralları eklendi:
+      - Statik varlıklar (.css, .js, .webp, .svg, .woff2):
+        Header set Cache-Control "public, max-age=31536000, immutable"
+      - Dinamik PHP yanıtları (.php) ve yönetim paneli (/admin/):
+        Header always set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+- Optimizasyon Tekniği ve Çalışma Prensibi:
+  Tarayıcı statik sürüm etiketli (?v=filemtime) kaynakları 1 yıl boyunca yerel
+  bellekten yükler, tekrar ağ isteği yapmaz. Metin tabanlı çıktılar (HTML, CSS,
+  JS, JSON, SVG) sunucuda Brotli (tercihli) veya Gzip ile sıkıştırılarak gönderilir.
+- Ölçülebilir Katkı:
+  * index.php aktarımı: 67.930 bayt -> 9.685 bayt Brotli (-%85,7) / 10.530 bayt Gzip
+  * style.min.css aktarımı: 62.042 bayt -> 10.905 bayt Brotli (-%82,4; ham style.css 82.873 B -> -%86,8)
+  * main.min.js aktarımı: 40.563 bayt -> 10.649 bayt Brotli
+  * search-data.js aktarımı: 129.280 bayt -> 17.821 bayt Brotli
+
+
+[2] PHP OPcache Yapılandırması ve GD WebP Desteği
+- Sorunun Adı ve Nedeni:
+  C:\xampp\php\php.ini dosyasında opcache.enable=1 ve extension=gd satırları
+  yorum satırı halindeydi (;). Her HTTP isteğinde PHP dosyaları yeniden derleniyor
+  ve sunucu içi WebP dönüştürme kullanılamıyordu.
+- Dosya: C:\xampp\php\php.ini
+- Değişiklik Öncesi:
+  ;opcache.enable=1
+  ;opcache.memory_consumption=128
+  ;opcache.interned_strings_buffer=8
+  ;opcache.max_accelerated_files=10000
+  ;opcache.revalidate_freq=2
+  ;extension=gd
+- Değişiklik Sonrası:
+  opcache.enable=1
+  opcache.memory_consumption=128
+  opcache.interned_strings_buffer=8
+  opcache.max_accelerated_files=10000
+  opcache.revalidate_freq=2
+  extension=gd
+- Çalışma Prensibi ve Katkı:
+  OPcache, derlenen PHP opcode ağaçlarını paylaşımlı bellekte tutarak disk I/O ve
+  tekrar ayrıştırma yükünü ortadan kaldırır; index.php TTFB 12,7-21 ms düzeyinde sabitlendi.
+
+
+[3] Kullanılmayan Üçüncü Taraf Font ve Büyük İkon Kütüphanesinin Kaldırılması (500 KB JS + Render-Blocking CSS)
+- Sorunun Adı ve Nedeni:
+  1) includes/header.php, style.css içinde hiç kullanılmayan Google Fonts (Inter) CSS'ini
+     harici DNS+TLS ile engelleyici olarak yüklüyordu (mobilde ~189-210 ms gecikme).
+  2) includes/footer.php yalnızca birkaç arayüz ikonu için 499.939 baytlık (500 KB)
+     assets/vendor/lucide/lucide.min.js kütüphanesini her sayfada yüklüyordu.
+  3) Tüm sayfalarda glightbox.min.css (13.749 B) ve glightbox.min.js (56.300 B)
+     ile slider olmayan sayfalarda splide.min.css/js koşulsuz yükleniyordu.
+- Dosyalar:
+  * C:\xampp\htdocs\sinemlepratikyasam\includes\header.php
+  * C:\xampp\htdocs\sinemlepratikyasam\includes\navbar.php
+  * C:\xampp\htdocs\sinemlepratikyasam\includes\footer.php
+  * C:\xampp\htdocs\sinemlepratikyasam\includes\functions.php
+  * C:\xampp\htdocs\sinemlepratikyasam\index.php
+  * C:\xampp\htdocs\sinemlepratikyasam\product-detail.php
+  * C:\xampp\htdocs\sinemlepratikyasam\assets\js\main.js
+- Değişiklik Öncesi (header.php & footer.php):
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href=".../splide.min.css">
+  <link rel="stylesheet" href=".../glightbox.min.css">
+  ...
+  <script src=".../splide.min.js"></script>
+  <script src=".../glightbox.min.js"></script>
+  <script src=".../lucide.min.js"></script>
+  <script src=".../main.js"></script>
+- Değişiklik Sonrası:
+  * Google Fonts link ve preconnect etiketleri kaldırıldı; sistem yazı tipi yığını korundu.
+  * uiIcon() satır içi hafif SVG yardımcı fonksiyonu eklendi (~150 B/ikon), lucide.min.js
+    ve lucide.createIcons() çağrıları tamamen kaldırıldı.
+  * Splide CSS/JS yalnızca $needsSlider = true olduğunda (index.php), GLightbox CSS/JS
+    yalnızca $needsLightbox = true olduğunda (product-detail.php) ve defer ile yüklenir.
+- Ölçülebilir Katkı:
+  Ana sayfada 500 KB Lucide JS + 70 KB kullanılmayan GLightbox CSS/JS + harici font
+  isteği tamamen ortadan kalktı; engelleyici istek sayısı 5 -> 0 oldu.
+
+
+[4] Kritik CSS (Critical CSS), Non-Blocking CSS Preload, LCP Preload ve Defer JS
+- Sorunun Adı ve Nedeni:
+  82,8 KB CSS ve bloklayan scriptler FCP ve LCP'yi geciktiriyordu. Ayrıca
+  includes/header.php Critical CSS ile dış stil yüklenmesi arasında Splide oklarının
+  position:absolute kuralı eksik olduğu için ilk denemede masaüstü CLS=0,061 oluştu.
+- Dosyalar:
+  * C:\xampp\htdocs\sinemlepratikyasam\includes\header.php
+  * C:\xampp\htdocs\sinemlepratikyasam\includes\footer.php
+  * C:\xampp\htdocs\sinemlepratikyasam\index.php
+  * C:\xampp\htdocs\sinemlepratikyasam\product-detail.php
+- Değişiklik Sonrası:
+  * Header, hero, Splide ok/sayfalama ve ilk ürün kartı yerleşimini kapsayan
+    satır içi #critical-css <head> içine alındı.
+  * style.min.css, splide.min.css ve glightbox.min.css dosyaları
+    rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" (+ <noscript>)
+    yöntemiyle render engellemeden yüklendi.
+  * İlk görünür LCP ürün görseli için <link rel="preload" as="image" ... fetchpriority="high">
+    eklendi; ilk satır (0..3) kartlarda loading="eager" kullanıldı, alt kartlarda
+    loading="lazy" korundu.
+  * Tüm JS dosyalarına defer eklendi (search-data.js, splide.min.js, glightbox.min.js,
+    main.min.js, catalog-data.js).
+- Ölçülebilir Katkı:
+  * Render-blocking istek sayısı: Masaüstü 5 -> 0, Mobil 5 -> 0
+  * Masaüstü FCP: 276 ms -> 88 ms | Masaüstü LCP: 1.028 ms -> 248 ms
+  * Mobil FCP (Slow 4G + 4x CPU): 1.400 ms -> 236 ms | Mobil LCP: 2.168 ms -> 236 ms
+  * Masaüstü CLS: 0,006 | Mobil CLS: 0,000
+
+
+[5] Belge Boyutu Küçültme (Document Latency) ve CSS/JS Minifikasyonu
+- Sorunun Adı ve Nedeni:
+  includes/navbar.php her PHP yanıtının içine 124 KB boyutunda inline
+  window.CATALOG_PRODUCTS JSON verisi gömüyordu. Bu hem HTML boyutunu (~140 KB'a)
+  şişiriyor hem de tarayıcının arama verisini önbelleğe almasını engelliyordu.
+- Dosyalar:
+  * C:\xampp\htdocs\sinemlepratikyasam\includes\navbar.php
+  * C:\xampp\htdocs\sinemlepratikyasam\includes\functions.php (syncStaticSearchBundles)
+  * C:\xampp\htdocs\sinemlepratikyasam\render_all_previews.php
+  * Üretilen min dosyalar:
+    - C:\xampp\htdocs\sinemlepratikyasam\assets\css\style.min.css (83.076 B -> 62.183 B, -%25,1)
+    - C:\xampp\htdocs\sinemlepratikyasam\assets\js\main.min.js (53.851 B -> 40.610 B, -%24,6)
+    - C:\xampp\htdocs\sinemlepratikyasam\assets\js\admin-preview.min.js (8.687 B -> 6.207 B, -%28,5)
+- Değişiklik Öncesi (navbar.php):
+  window.CATALOG_PRODUCTS = <?= getCatalogProductsJson() ?>;
+- Değişiklik Sonrası:
+  navbar.php içinde yalnızca küçük window.SITE_CONFIG (~350 B) bırakıldı;
+  katalog arama indeksi önbelleklenebilir ve ?v=filemtime sürümlü harici
+  assets/js/search-data.js dosyasına taşındı (admin kayıt/silme işlemlerinde
+  syncStaticSearchBundles() ile otomatik güncellenir). Orijinal style.css,
+  main.js ve admin-preview.js okunabilir halde korundu.
+
+
+[6] Görsel Teslimat Optimizasyonu, Responsive Srcset/Sizes ve Yönetim Paneli Oto-WebP
+- Sorunun Adı ve Nedeni:
+  Ürün kartları masaüstünde ~283x282, mobilde ~185x184 görüntülenmesine rağmen
+  900x900 (hatta bazı eski dosyalarda 1200x1800) görseller width/height olmadan
+  yükleniyordu. Logo dosyaları (13.327 B JPEG) boyutsuz kullanılıyordu.
+- Dosyalar:
+  * C:\xampp\htdocs\sinemlepratikyasam\includes\functions.php
+    (getProductThumbRelPath, getProductResponsiveImgAttrs, convertUploadedProductImageToWebp, renderProductCard)
+  * C:\xampp\htdocs\sinemlepratikyasam\assets\js\main.js (getThumbPathJs, buildStaticProductCardHtml)
+  * C:\xampp\htdocs\sinemlepratikyasam\admin\product-edit.php
+  * C:\xampp\htdocs\sinemlepratikyasam\uploads\products\thumbs\*.webp
+- Uygulanan İşlemler:
+  * 900 px üzerindeki 3 büyük WebP dosya kalite 85 ile 900 px'e indirildi.
+  * Tüm 435 ürün görseli için 400 px genişlik/yükseklik sınırında WebP küçük resimler
+    (uploads/products/thumbs/*.webp) üretildi (24.012,8 KB -> 7.087,8 KB, -%70,5).
+  * logo.webp (10.404 B) ve logo-sm.webp (4.832 B) üretilip width/height eklendi.
+  * Kart <img> etiketlerine width="400" height="400", srcset="thumbs/... 400w, ... 900w" ve
+    sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 275px" tanımlandı.
+  * admin/product-edit.php yükleme işleyicisi convertUploadedProductImageToWebp()
+    ile yeni yüklenen JPG/PNG/WEBP görselleri otomatik 900px WebP (q=85) + 400px
+    thumb olarak kaydetmeye ayarlandı.
+
+
+[7] SQL Sorgu Optimizasyonu ve Birleşik İndeksler + DOM Boyutu Azaltma
+- Dosyalar:
+  * C:\xampp\htdocs\sinemlepratikyasam\database\schema.sql & canlı sinemlepratikyasam_db
+  * C:\xampp\htdocs\sinemlepratikyasam\includes\functions.php
+  * C:\xampp\htdocs\sinemlepratikyasam\index.php
+- Eklenen Birleşik İndeksler:
+  * categories: idx_cat_active_order (is_active, display_order, id)
+  * products: idx_prod_pub_draft_order (is_published, is_draft, display_order, id)
+  * products: idx_prod_cat_pub_draft_order (category_id, is_published, is_draft, display_order, id)
+  * product_images: idx_pimg_prod_prim_ord (product_id, is_primary, display_order, id)
+- Sorgu İyileştirmeleri:
+  * getCatalogProducts() içindeki SELECT p.* ifadesi açık sütun listesine çevrildi ve
+    is_draft = 0 koşulu SQL WHERE katmanına taşındı.
+  * getCatalogCategories() içinde SELECT c.* açık sütunlara, ürün sayımı ise kapsayan
+    indeks taramasına (SELECT category_id FROM products WHERE is_published = 1 AND is_draft = 0) çekildi.
+  * EXPLAIN (category_id = 2 ve 4): type=range, key=idx_prod_cat_pub_draft_order, Using filesort ortadan kalktı
+    (Not: 415 satırın 253'üne sahip category_id=1 için MySQL maliyet iyileştiricisi bilinçli olarak tablo taraması seçer).
+  * DOM boyutu: index.php kart vitrinleri 12+8+8+8 (36 kart) yerine 8+4+4+4 (20 kart)
+    olarak düzenlendi; tüm 415 ürün sayfalanmış products.php (16/sayfa) ve canlı
+    arama üzerinden erişilebilir korundu. DOM düğüm sayısı 841 -> 638'e indi.
+
+
+[8] Erişilebilirlik Düzeltmeleri (Hedef: 100)
+- Tespit Edilen Sorunlar:
+  1) .btn-whatsapp beyaz (#ffffff) yazı ve #25d366 arka planı kontrast oranı 1,98:1 idi (< 4,5:1).
+  2) .footer-bottom #9ca3af rengi kontrast oranı 2,54:1; --color-text-light (#79827c) 3,89:1;
+     #64748b ve #6b7280 tonları açık zeminlerde sınırdaydı.
+  3) .sticker-stars sarı (#facc15) düşük kontrast uyarıları ve puan yıldızı görünümü üretiyordu.
+  4) .hero-splide .splide__pagination__page düğmeleri 8x8 px (ve aktif 22x8 px) tıklama
+     alanına sahipti; mobil oklar 28x28 px ve link yükseklikleri < 24 px idi.
+  5) Sayfa atlama bağlantısı (.skip-link) yoktu ve products.php sayfasında h1 -> h3 başlık atlaması vardı.
+- Dosyalar:
+  * C:\xampp\htdocs\sinemlepratikyasam\assets\css\style.css
+  * C:\xampp\htdocs\sinemlepratikyasam\includes\header.php
+  * C:\xampp\htdocs\sinemlepratikyasam\products.php
+  * C:\xampp\htdocs\sinemlepratikyasam\product-detail.php
+  * C:\xampp\htdocs\sinemlepratikyasam\privacy.php
+  * C:\xampp\htdocs\sinemlepratikyasam\terms.php
+  * C:\xampp\htdocs\sinemlepratikyasam\contact.php
+  * C:\xampp\htdocs\sinemlepratikyasam\assets\js\main.js
+- Yapılan Düzeltmeler:
+  * .btn-whatsapp -> #126b37 (hover #0e552c, beyazla 6,63:1 kontrast); --color-text-light -> #57605a;
+    #64748b -> #475569; #6b7280 -> #4b5563; .footer-bottom -> #52595f (7,0:1);
+    .detail-wa-status-pill -> #145a25; .btn-whatsapp-outline -> #0d685c; sticker gradyanları koyulaştırıldı.
+  * .sticker-stars tamamen kaldırıldı.
+  * .splide__pagination__page için box-sizing: content-box + padding: 8px + background-clip: content-box
+    ile görsel 8x8 nokta korunarak gerçek dokunma alanı >= 24x24 px yapıldı; mobil oklar 32x32 px,
+    section-more-link ve footer linkleri min >= 26-28 px yüksekliğe çıkarıldı.
+  * Tüm sayfalara <a href="#mainContent" class="skip-link">Ana içeriğe atla</a> ve <main id="mainContent"> eklendi.
+  * products.php ve products.html dinamik listesi önüne görsel olmayan <h2 class="visually-hidden">Ürün Listesi</h2>
+    eklenerek h1 -> h2 -> h3 başlık sıralaması düzeltildi.
+
+
+BÖLÜM 3 — ÖNCE VE SONRA ÖLÇÜM KARŞILAŞTIRMASI (3 KOŞUMLU MEDYAN SONUÇLAR)
+--------------------------------------------------------------------------------
+Test Metodolojisi:
+- Masaüstü: 1440x900, önbelleksiz, Chrome CDP (Slow/Normal masaüstü ağ ~10 Mbps, 20 ms RTT, CPU 1x)
+- Mobil: 412x915, DPR 2.625, Slow 4G (~1,6 Mbps / 150 ms RTT), 4x CPU kısıtlaması
+- Kullanıcı tarafından bildirilen başlangıç DevTools Lighthouse puanları:
+  Performans: 70 | Erişilebilirlik: 97 | En İyi Uygulamalar: 100 | SEO: 100
+- Not: Bu bilgisayarda Node.js / Lighthouse CLI kurulu olmadığı için optimizasyon öncesi
+  ve sonrası tüm zamanlama, ağ, kapsam ve erişilebilirlik ölçümleri aynı koşullarda gerçek
+  headless Chrome CDP üzerinden 3'er koşumda alınarak medyan değerleri hesaplanmıştır.
+
+1) Localhost PHP (http://localhost/sinemlepratikyasam/index.php):
+Metrik                     | Önce (Masaüstü) | Sonra (Masaüstü) | Önce (Mobil) | Sonra (Mobil)
+---------------------------|-----------------|------------------|--------------|--------------
+TTFB                       | 20 ms           | 21 ms            | 150 ms       | 150 ms
+FCP                        | 276 ms          | 88 ms (-%68,1)   | 1.400 ms     | 236 ms (-%83,1)
+LCP                        | 1.028 ms        | 248 ms (-%75,9)  | 2.168 ms     | 236 ms (-%89,1)
+TBT                        | 0 ms            | 0 ms             | 20 ms        | 0 ms
+CLS                        | 0,000           | 0,006            | 0,018        | 0,000
+Load Süresi                | 1.367 ms        | 268 ms (-%80,4)  | 8.107 ms     | 2.456 ms (-%69,7)
+Render-Blocking İstek      | 5               | 0                | 5            | 0
+Toplam Aktarım             | 1.578,0 KB      | 203,5 KB (-%87,1)| 1.578,0 KB   | 419,0 KB (-%73,4)
+DOM Düğüm Sayısı           | 841             | 638 (-%24,1)     | 841          | 638 (-%24,1)
+Width/Height Eksik Görsel  | 38              | 0                | 38           | 0
+Küçük Tıklama Hedefi (<24) | 15              | 0                | 15           | 0
+
+2) Localhost Statik HTML (GitHub Pages Çıktısı — http://localhost/sinemlepratikyasam/index.html):
+Metrik                     | Önce (Masaüstü) | Sonra (Masaüstü) | Önce (Mobil) | Sonra (Mobil)
+---------------------------|-----------------|------------------|--------------|--------------
+TTFB                       | 20 ms           | 20 ms            | 150 ms       | 150 ms
+FCP                        | 512 ms          | 92 ms (-%82,0)   | 2.868 ms     | 288 ms (-%90,0)
+LCP                        | 1.224 ms        | 280 ms (-%77,1)  | 3.624 ms     | 288 ms (-%92,1)
+TBT                        | 0 ms            | 0 ms             | 25 ms        | 0 ms
+CLS                        | 0,000           | 0,006            | 0,018        | 0,000
+Load Süresi                | 1.367 ms        | 290 ms (-%78,8)  | 8.102 ms     | 2.457 ms (-%69,7)
+Render-Blocking İstek      | 4               | 0                | 4            | 0
+Toplam Aktarım             | 1.561,9 KB      | 203,5 KB (-%87,0)| 1.561,9 KB   | 419,0 KB (-%73,2)
+
+3) Yayındaki Mevcut GitHub Pages (https://egeodcglu.github.io/sinemlepratikyasam/index.html - commit 6ddde33):
+(Kullanıcı talimatı gereği GitHub'a henüz yeni push yapılmadığı için mevcut canlı baz ölçüm)
+- Masaüstü Medyan: TTFB 131 ms | FCP 296 ms | LCP 3.564 ms | TBT 0 ms | CLS 0,000 | Load 3.631 ms | 30 istek / 4.367,5 KB | DOM 1.106 | MissingWH 52 | 4 render-blocking
+- Mobil Medyan:    TTFB 150 ms | FCP 932 ms | LCP 7.956 ms | TBT 11 ms | CLS 0,018 | DOM 1.106 | 21 istek / 1.999,0 KB | MissingWH 52 | 4 render-blocking
+
+4) Fonksiyonel ve Erişilebilirlik Doğrulama Sonuçları (Son Düzenleme Sonrası):
+- verify_all.php (Veritabanı, PHP HTTP, Statik HTML/JS, Fiyat/İletişim/Yorum gizleme, WhatsApp): 157 / 157 geçti
+- check_all_pages_a11y.php (products.php, product-detail.php, privacy.php, terms.php): Tüm sayfalarda 0 eksik alt, 0 isimsiz düğme, 0 etiketsiz form, 0 başlık hiyerarşisi atlaması, hasMain=true, hasSkip=true
+- chrome_audit.php (Desktop 1440x900, Tablet 768x1024, Mobile 390x844 + etkileşimli kategori arama): 129 / 129 geçti (0 konsol hatası, 0 HTTP >= 400 hatası, 0 kırık görsel, 0 yatay taşma)
+
+5) Çözülemeyen / Kapsam Dışı Noktalar ve Nedenleri:
+- GitHub Pages güncellemesi: Kullanıcının "githuba suan yayınlama" ve "analiz et sonra githuba yayınlacagız" talimatı nedeniyle origin/main halen önceki 6ddde33 commitindedir; onay sonrası push edildiğinde yeni statik çıktı canlıya çıkacaktır.
+- GitHub Pages üzerinde .htaccess desteği: GitHub Pages Apache kullanmadığı için .htaccess kurallarını çalıştırmaz; bunun yerine statik çıktıda ?v= sürümleme, preload CSS, defer JS ve 400px WebP srcset kullanılmıştır (GitHub CDN kendisi Brotli/Gzip uygular).
+- Resmi Lighthouse CLI 0-100 puanı: Sistemde Node.js/Lighthouse CLI bulunmadığından yeni 0-100 Lighthouse puanı tarayıcı DevTools > Lighthouse sekmesinden canlı onay için kullanıcıya bırakılmıştır; Core Web Vitals ve teknik denetimler CDP ile doğrulanmıştır.
+
+
+BÖLÜM 4 — ÖĞRETİCİ TEKNİK KAVRAMLAR AÇIKLAMASI
+--------------------------------------------------------------------------------
+1. .htaccess:
+   Apache web sunucusunun belirli bir dizin ve alt dizinleri için merkezi
+   httpd.conf dosyasına dokunmadan kural tanımlamasını sağlayan yapılandırma
+   dosyasıdır (sıkıştırma, önbellek, güvenlik başlıkları, dizin listeleme kapama).
+2. Cache-Control:
+   Sunucunun tarayıcıya ve ara önbelleklere (CDN) bir dosyanın ne kadar süre
+   yerel diskte saklanabileceğini ve yeniden doğrulanıp doğrulanmayacağını
+   bildiren HTTP yanıt başlığıdır. Örneğin "public, max-age=31536000, immutable"
+   1 yıl boyunca tekrar ağ isteğini engeller; dinamik PHP'de "no-store" kullanılır.
+3. Gzip:
+   DEFLATE algoritması tabanlı yaygın HTTP metin sıkıştırma standardıdır.
+   HTML, CSS, JS ve JSON gibi tekrarlı metinleri sunucuda %70-85 küçülterek
+   ağdan indirme süresini hızlandırır; eski ve yeni tüm tarayıcılar destekler.
+4. Brotli (br):
+   Google tarafından geliştirilen modern kayıpsız sıkıştırma algoritmasıdır.
+   Özellikle CSS, JavaScript ve HTML üzerinde Gzip'e kıyasla ek %10-20 daha küçük
+   aktarım boyutu sağlar; mod_brotli üzerinden HTTPS ve modern tarayıcılarda önceliklidir.
+5. Critical CSS:
+   Sayfanın ilk ekranda (above-the-fold) görünen üst bölümünün bozulmadan hemen
+   çizilmesi için gereken en küçük CSS kurallarının <head> içine satır içi (<style>)
+   gömülmesidir. Tam CSS dosyası arka planda render engellemeden yüklenirken FCP hızlanır.
+6. defer (Script Niteliği):
+   <script src="..." defer> tarayıcının HTML ayrıştırmasını durdurmadan betiği
+   arka planda paralel indirmesini ve HTML tamamen çözümlendikten sonra belge
+   sırasına göre (DOMContentLoaded öncesi) çalıştırmasını sağlar.
+7. async (Script Niteliği):
+   <script src="..." async> betiği arka planda indirir ancak indiği anda HTML
+   ayrıştırmasını kesip hemen çalıştırır. Sıralama bağımlılığı olmayan bağımsız
+   betikler (ör. analiz sayaçları) için uygundur; birbirine bağlı betiklerde defer tercih edilir.
+8. TTFB (Time To First Byte):
+   Tarayıcının HTTP isteğini göndermesinden ilk yanıt baytını almasına kadar geçen
+   süredir. DNS, TCP/TLS el sıkışması, PHP işleme hızı (OPcache) ve MySQL sorgu
+   süresinden doğrudan etkilenir.
+9. LCP (Largest Contentful Paint):
+   Ekran alanındaki en büyük görünür içerik öğesinin (ana görsel veya büyük metin
+   bloğu) kullanıcıya tamamen çizildiği andır. İyi kullanıcı deneyimi için mobilde <= 2,0-2,5 sn,
+   masaüstünde <= 1,2 sn hedeflenir; preload, fetchpriority="high" ve küçük görsellerle iyileştirilir.
+10. DOM (Document Object Model):
+    Tarayıcının HTML belgesini bellekte ağaç yapısına dönüştürülmüş halidir. Gereksiz
+    iç içe kutular ve yüzlerce gizli/kart öğesi DOM boyutunu şişirerek stil hesaplama
+    ve bellek tüketimini artırır; sayfalama ve yalın HTML yapısıyla optimize edilir.
+11. OPcache:
+    PHP betiklerini her istekte sıfırdan okuyup derlemek yerine derlenmiş ara kodu
+    (opcode) RAM'de tutan PHP uzantısıdır. PHP TTFB süresini ve işlemci yükünü düşürür.
+12. SQL Index (Veritabanı İndeksi):
+    Tablodaki WHERE ve ORDER BY sütunları üzerinde B-Tree veri yapısı tutarak
+    tüm satırları tek tek taramak (type=ALL / Using filesort) yerine aranan kayıtlara
+    doğrudan erişimi sağlayan hızlandırma mekanizmasıdır.
+================================================================================
+
+[9] Ürün Üzerindeki Öne Çıkan / Yeni Eklenen / Çok Satan Etiketlerinin Geçici Olarak Gizlenmesi
+- Yapılan İşlem:
+  * C:\xampp\htdocs\sinemlepratikyasam\config\config.php içine SHOW_PRODUCT_BADGES = false
+    merkezi yapılandırma bayrağı eklendi (veritabanındaki is_featured, is_best_seller ve
+    is_new sütunları korunmuştur; ileride true yapılarak tek noktadan tekrar açılabilir).
+  * C:\xampp\htdocs\sinemlepratikyasam\includes\functions.php (renderProductCard,
+    getCatalogProductsJson, syncStaticSearchBundles), includes\navbar.php,
+    product-detail.php, assets\js\main.js ve render_all_previews.php güncellenerek
+    ürün kartlarındaki ve ürün detay görselindeki sticker-badge etiketleri geçici olarak
+    devre dışı bırakıldı; filtreleme için is_featured / is_best_seller / is_new verileri
+    korundu.
+================================================================================

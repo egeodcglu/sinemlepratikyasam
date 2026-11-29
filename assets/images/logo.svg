@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 48" width="280" height="48" fill="none">
+    <g transform="translate(4, 4)">
+        
+        <rect x="2" y="2" width="36" height="36" rx="6" fill="#2d5a43" fill-opacity="0.08" stroke="#2d5a43" stroke-width="1.5"/>
+        <path d="M12 24L20 16L28 24" stroke="#2d5a43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M15 22V27C15 27.5523 15.4477 28 16 28H24C24.5523 28 25 27.5523 25 27V22" stroke="#2d5a43" stroke-width="1.75" stroke-linecap="round"/>
+        <circle cx="20" cy="22" r="1.5" fill="#2d5a43"/>
+        
+        
+        <text x="48" y="20" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1a1e1c" letter-spacing="-0.2">Sinemle</text>
+        <text x="110" y="20" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#2d5a43" letter-spacing="-0.2">Pratik Yaşam</text>
+        <text x="49" y="33" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="8.5" font-weight="500" fill="#717a74" letter-spacing="0.8">EV &amp; MUTFAK DÜZENLEME KATALOĞU</text>
+    </g>
+</svg>
+

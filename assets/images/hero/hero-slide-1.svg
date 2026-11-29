@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 640" width="100%" height="100%">
+    <defs>
+        <linearGradient id="bgGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f5f2eb"/>
+            <stop offset="60%" stop-color="#ebe6dc"/>
+            <stop offset="100%" stop-color="#dfd9cd"/>
+        </linearGradient>
+        <linearGradient id="woodGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#c99f67"/>
+            <stop offset="50%" stop-color="#d6b07a"/>
+            <stop offset="100%" stop-color="#b88c52"/>
+        </linearGradient>
+        <linearGradient id="ceramicGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#ece7df"/>
+        </linearGradient>
+        <radialGradient id="lightGlow1" cx="30%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.6"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="softShadow1" x="-10%" y="-10%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#302619" flood-opacity="0.08"/>
+        </filter>
+    </defs>
+    <rect width="1440" height="640" fill="url(#bgGrad1)"/>
+    <rect width="1440" height="640" fill="url(#lightGlow1)"/>
+    
+    <path d="M0 480 L1440 480 L1440 640 L0 640 Z" fill="#e4ded3"/>
+    <line x1="0" y1="480" x2="1440" y2="480" stroke="#d5cebf" stroke-width="2"/>
+
+    <g transform="translate(740, 100)" filter="url(#softShadow1)">
+        <ellipse cx="320" cy="385" rx="280" ry="24" fill="#000000" fill-opacity="0.06"/>
+        <rect x="80" y="360" width="480" height="24" rx="4" fill="url(#woodGrad1)"/>
+        
+        <rect x="120" y="160" width="130" height="200" rx="14" fill="url(#ceramicGrad1)" stroke="#ded7cc" stroke-width="2"/>
+        <path d="M120 220 Q185 240 250 220 L250 350 Q185 365 120 350 Z" fill="#465e51" fill-opacity="0.12"/>
+        <rect x="110" y="145" width="150" height="22" rx="4" fill="url(#woodGrad1)"/>
+        <circle cx="185" cy="138" r="6" fill="#a4783d"/>
+
+        <rect x="280" y="210" width="110" height="150" rx="10" fill="#ffffff" stroke="#ded7cc" stroke-width="2"/>
+        <rect x="270" y="196" width="130" height="18" rx="4" fill="url(#woodGrad1)"/>
+        <circle cx="335" cy="275" r="18" fill="#e8e2d5"/>
+        <path d="M335 264 L335 286 M324 275 L346 275" stroke="#a4783d" stroke-width="2" stroke-linecap="round"/>
+
+        <path d="M420 360 C410 320 425 240 445 220 C455 210 475 210 485 220 C505 240 520 320 510 360 Z" fill="#ded5c6" stroke="#c8bead" stroke-width="2"/>
+        <ellipse cx="465" cy="218" rx="16" ry="6" fill="#c4b9a6"/>
+        <path d="M465 212 C475 140 450 110 435 80" stroke="#2d5a43" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path d="M446 120 Q470 100 485 110 Q465 135 446 120 Z" fill="#2d5a43" fill-opacity="0.85"/>
+        <path d="M455 160 Q485 145 495 160 Q475 175 455 160 Z" fill="#2d5a43" fill-opacity="0.85"/>
+
+        <rect x="60" y="260" width="150" height="100" rx="6" fill="#f7f5f0" stroke="#ded7cc" stroke-width="1.5"/>
+        <rect x="75" y="280" width="35" height="60" rx="3" fill="#e7ded0"/>
+        <rect x="118" y="280" width="35" height="60" rx="3" fill="#dfd4c4"/>
+        <rect x="160" y="280" width="35" height="60" rx="3" fill="#d2c4b0"/>
+    </g>
+
+    <circle cx="1320" cy="180" r="140" fill="#ffffff" fill-opacity="0.15"/>
+    <circle cx="1380" cy="120" r="80" fill="#ffffff" fill-opacity="0.2"/>
+</svg>
+

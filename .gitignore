@@ -1,0 +1,33 @@
+# Sensitive DB & credential configuration (use config/database.example.php instead)
+config/database.php
+
+# Backups & database dumps
+backups/
+database/backup_*.sql
+database/*.bak
+*.zip
+*.sql.gz
+
+# Editor / workspace & temporary scratch artifacts
+.kiro/
+.vscode/
+.idea/
+scratch/
+render_single_temp.php
+render_detail_preview.php
+render_preview.php
+render_products_preview.php
+import_all_products.php
+database/insert_*.sql
+database/seed.sql
+includes/products_data.json
+
+# Old duplicate preview files (static output uses index.html, products.html, etc.)
+preview.html
+*_preview.html
+
+# OS & log files
+Thumbs.db
+.DS_Store
+*.log
+error_log

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 640" width="100%" height="100%">
+    <defs>
+        <linearGradient id="bgGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f2ede4"/>
+            <stop offset="50%" stop-color="#e9e2d5"/>
+            <stop offset="100%" stop-color="#dbd2c0"/>
+        </linearGradient>
+        <linearGradient id="steelGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#242826"/>
+            <stop offset="50%" stop-color="#3d4440"/>
+            <stop offset="100%" stop-color="#1b1e1d"/>
+        </linearGradient>
+        <linearGradient id="bambooGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#cba26b"/>
+            <stop offset="50%" stop-color="#dcb581"/>
+            <stop offset="100%" stop-color="#bc9259"/>
+        </linearGradient>
+        <filter id="softShadow2" x="-10%" y="-10%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="16" stdDeviation="22" flood-color="#20180e" flood-opacity="0.09"/>
+        </filter>
+    </defs>
+    <rect width="1440" height="640" fill="url(#bgGrad2)"/>
+    <path d="M0 480 L1440 480 L1440 640 L0 640 Z" fill="#e0d7c8"/>
+    <line x1="0" y1="480" x2="1440" y2="480" stroke="#d0c5b3" stroke-width="2"/>
+
+    <g transform="translate(740, 100)" filter="url(#softShadow2)">
+        <ellipse cx="340" cy="390" rx="300" ry="24" fill="#000000" fill-opacity="0.07"/>
+        
+        <ellipse cx="220" cy="355" rx="130" ry="28" fill="url(#steelGrad2)"/>
+        <ellipse cx="220" cy="348" rx="120" ry="24" fill="#4d5450"/>
+        <line x1="220" y1="350" x2="220" y2="190" stroke="#242826" stroke-width="12" stroke-linecap="round"/>
+        <ellipse cx="220" cy="205" rx="100" ry="22" fill="url(#steelGrad2)"/>
+        <ellipse cx="220" cy="200" rx="92" ry="19" fill="#4d5450"/>
+
+        <rect x="150" y="270" width="36" height="65" rx="6" fill="#ffffff" stroke="#c8d1cb" stroke-width="1.5"/>
+        <rect x="152" y="262" width="32" height="12" rx="3" fill="url(#bambooGrad2)"/>
+        
+        <rect x="200" y="275" width="40" height="60" rx="6" fill="#ffffff" stroke="#c8d1cb" stroke-width="1.5"/>
+        <rect x="202" y="267" width="36" height="12" rx="3" fill="url(#bambooGrad2)"/>
+        <path d="M205 310 L235 310 L235 330 L205 330 Z" fill="#d97746" fill-opacity="0.5"/>
+
+        <rect x="255" y="270" width="38" height="65" rx="6" fill="#ffffff" stroke="#c8d1cb" stroke-width="1.5"/>
+        <rect x="257" y="262" width="34" height="12" rx="3" fill="url(#bambooGrad2)"/>
+
+        <rect x="180" y="130" width="34" height="58" rx="5" fill="#ffffff" stroke="#c8d1cb" stroke-width="1.5"/>
+        <rect x="182" y="123" width="30" height="11" rx="2" fill="url(#bambooGrad2)"/>
+        <rect x="225" y="130" width="34" height="58" rx="5" fill="#ffffff" stroke="#c8d1cb" stroke-width="1.5"/>
+        <rect x="227" y="123" width="30" height="11" rx="2" fill="url(#bambooGrad2)"/>
+
+        <rect x="380" y="210" width="200" height="150" rx="14" fill="#ffffff" stroke="#dbd3c4" stroke-width="2"/>
+        <rect x="375" y="195" width="210" height="24" rx="6" fill="url(#bambooGrad2)"/>
+        <circle cx="480" cy="186" r="6" fill="#996e38"/>
+        <line x1="410" y1="280" x2="550" y2="280" stroke="#ede5d8" stroke-width="2"/>
+        <line x1="410" y1="300" x2="520" y2="300" stroke="#ede5d8" stroke-width="2"/>
+
+        <rect x="520" y="250" width="45" height="110" rx="8" fill="#ffffff" stroke="#c8d1cb" stroke-width="1.5"/>
+        <path d="M532 230 L538 230 L538 250 L532 250 Z" stroke="#242826" stroke-width="2" fill="#c8d1cb"/>
+        <path d="M523 300 Q542 290 562 300 L562 355 L523 355 Z" fill="#c5a059" fill-opacity="0.4"/>
+    </g>
+</svg>
+

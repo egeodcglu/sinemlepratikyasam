@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yeni Ürün Ekle | Yönetim Paneli</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .admin-layout {
+            background-color: #f7f6f2;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .admin-nav-bar {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e0d8;
+            padding: 10px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .admin-nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        .admin-nav-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .admin-logo-link {
+            display: inline-flex;
+            align-items: center;
+        }
+        .admin-logo-img {
+            height: 32px;
+            width: auto;
+        }
+        .admin-mobile-controls {
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+        .admin-menu-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border: 1px solid #d5cfc4;
+            border-radius: var(--radius-sm);
+            background: #ffffff;
+            color: var(--color-text-main);
+            cursor: pointer;
+        }
+        .admin-nav-menu {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex: 1;
+            gap: 16px;
+        }
+        .admin-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            list-style: none;
+        }
+        .admin-link {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 13px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #4a544e;
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+        .admin-link:hover, .admin-link.active {
+            background-color: var(--color-brand-soft);
+            color: var(--color-brand);
+        }
+        .admin-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .admin-user-pill {
+            font-size: 0.8rem;
+            color: #555e59;
+            background: #f0eee8;
+            padding: 5px 11px;
+            border-radius: 20px;
+            white-space: nowrap;
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .admin-body-wrap {
+            padding: 28px 0 40px;
+            flex: 1;
+        }
+        .admin-page-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .admin-page-title {
+            font-size: clamp(1.3rem, 3.5vw, 1.6rem);
+            font-weight: 700;
+            color: var(--color-text-main);
+            margin-bottom: 4px;
+            line-height: 1.25;
+        }
+        .admin-page-sub {
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+            line-height: 1.5;
+        }
+        .admin-page-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .admin-card {
+            background: #ffffff;
+            border: 1px solid #e5e0d8;
+            border-radius: var(--radius-md);
+            padding: 24px 28px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+            margin-bottom: 24px;
+        }
+        .admin-card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .admin-form-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+        .admin-form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .admin-filter-form {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .admin-filter-search {
+            flex: 1;
+            min-width: 220px;
+            padding: 9px 14px;
+            border: 1px solid #d5cfc4;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            outline: none;
+            min-height: 40px;
+        }
+        .admin-filter-select {
+            padding: 9px 12px;
+            border: 1px solid #d5cfc4;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            background: #ffffff;
+            outline: none;
+            min-height: 40px;
+        }
+        .admin-filter-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .admin-field-ctrl {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #d5cfc4;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            background: #ffffff;
+            outline: none;
+            font-family: inherit;
+        }
+        .admin-field-ctrl:focus,
+        .admin-filter-search:focus,
+        .admin-filter-select:focus {
+            border-color: var(--color-brand);
+        }
+        .admin-table-wrap {
+            overflow-x: auto;
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .admin-table th {
+            text-align: left;
+            padding: 12px 14px;
+            background: #fbfaf7;
+            border-bottom: 2px solid #e8e3d9;
+            color: var(--color-text-main);
+            font-weight: 700;
+            font-size: 0.775rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .admin-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #f0ede6;
+            vertical-align: middle;
+        }
+        .admin-table tr:hover td {
+            background-color: #faf9f6;
+        }
+        .admin-thumb {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+            background: #f4f2ec;
+            border-radius: var(--radius-sm);
+            border: 1px solid #e5e0d8;
+            padding: 4px;
+        }
+        .admin-badge {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 4px;
+            line-height: 1.4;
+        }
+        .admin-badge-success { background: #dcfce7; color: #166534; }
+        .admin-badge-warning { background: #fef3c7; color: #92400e; }
+        .admin-badge-muted { background: #f3f4f6; color: #4b5563; }
+        .admin-action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-size: 0.775rem;
+            font-weight: 600;
+            padding: 6px 11px;
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            border: 1px solid #d5cfc4;
+            color: var(--color-text-main);
+            background: #ffffff;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+        .admin-action-btn:hover {
+            border-color: var(--color-brand);
+            color: var(--color-brand);
+            background: #f7f5f0;
+        }
+        .admin-action-btn.danger:hover {
+            border-color: #dc2626;
+            color: #dc2626;
+            background: #fef2f2;
+        }
+        .btn-outline {
+            background: #ffffff;
+            color: var(--color-text-main);
+            border: 1px solid #d5cfc4;
+        }
+        .btn-outline:hover {
+            border-color: var(--color-brand);
+            color: var(--color-brand);
+            background: #f7f5f0;
+        }
+        .admin-alert-success {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+        }
+        .admin-alert-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+        }
+        .admin-grid-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: #ffffff;
+            border: 1px solid #e5e0d8;
+            border-radius: var(--radius-md);
+            padding: 20px;
+        }
+        .stat-val {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--color-text-main);
+            margin-bottom: 4px;
+            line-height: 1.15;
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .admin-approve-form {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .admin-approve-input {
+            width: 92px;
+            padding: 6px 8px;
+            border: 1px solid var(--color-brand);
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--color-brand);
+            min-height: 36px;
+        }
+        .admin-info-banner {
+            border-left: 4px solid var(--color-brand);
+            background: #fcfbf8;
+        }
+        .admin-info-banner-inner {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        @media (max-width: 960px) {
+            .admin-nav-bar {
+                padding: 8px 0;
+            }
+            .admin-nav-inner {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+            }
+            .admin-nav-top {
+                width: 100%;
+                min-height: 44px;
+            }
+            .admin-logo-img {
+                height: 28px;
+            }
+            .admin-mobile-controls {
+                display: flex;
+            }
+            .admin-nav-menu {
+                display: none;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+                padding-top: 12px;
+                margin-top: 10px;
+                border-top: 1px solid #ede9e0;
+            }
+            .admin-nav-menu.is-open {
+                display: flex;
+            }
+            .admin-links {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 4px;
+            }
+            .admin-link {
+                width: 100%;
+                min-height: 42px;
+                padding: 10px 12px;
+                font-size: 0.9rem;
+            }
+            .admin-user-pill-desktop {
+                display: none;
+            }
+            .admin-nav-right {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+                padding-top: 10px;
+                border-top: 1px solid #f0ede6;
+            }
+            .admin-nav-right .admin-action-btn {
+                min-height: 42px;
+                font-size: 0.85rem;
+            }
+            .admin-grid-stats {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            .admin-form-layout {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-body-wrap {
+                padding: 18px 0 32px;
+            }
+            .admin-card {
+                padding: 16px;
+                margin-bottom: 16px;
+            }
+            .admin-card-table-shell {
+                background: transparent;
+                border: none;
+                box-shadow: none;
+                padding: 0;
+            }
+            .admin-table-wrap {
+                overflow: visible;
+            }
+            .admin-table.admin-table-cards thead {
+                display: none;
+            }
+            .admin-table.admin-table-cards tbody {
+                display: block;
+                width: 100%;
+            }
+            .admin-table.admin-table-cards tr:not(.admin-empty-row) {
+                display: grid;
+                grid-template-columns: 56px minmax(0, 1fr);
+                gap: 10px 12px;
+                align-items: start;
+                background: #ffffff;
+                border: 1px solid #e5e0d8;
+                border-radius: var(--radius-md);
+                padding: 14px;
+                margin-bottom: 12px;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+            }
+            .admin-table.admin-table-cards tr:not(.admin-empty-row):last-child {
+                margin-bottom: 0;
+            }
+            .admin-table.admin-table-cards tr:hover td {
+                background-color: transparent;
+            }
+            .admin-table.admin-table-cards td {
+                padding: 0;
+                border-bottom: none;
+                min-width: 0;
+            }
+            .admin-table.admin-table-cards td.col-thumb {
+                grid-column: 1;
+                grid-row: 1;
+            }
+            .admin-table.admin-table-cards td.col-thumb .admin-thumb {
+                width: 56px;
+                height: 56px;
+            }
+            .admin-table.admin-table-cards td.col-main {
+                grid-column: 2;
+                grid-row: 1;
+                word-break: break-word;
+            }
+            .admin-table.admin-table-cards td.col-meta {
+                grid-column: 1 / -1;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                padding-top: 9px;
+                border-top: 1px solid #f0ede6;
+            }
+            .admin-table.admin-table-cards td.col-meta::before {
+                content: attr(data-label);
+                font-size: 0.72rem;
+                font-weight: 700;
+                color: var(--color-text-muted);
+                text-transform: uppercase;
+                letter-spacing: 0.4px;
+                flex-shrink: 0;
+            }
+            .admin-table.admin-table-cards td.col-meta > * {
+                text-align: right;
+            }
+            .admin-table.admin-table-cards td.col-approval {
+                grid-column: 1 / -1;
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+                padding-top: 10px;
+                border-top: 1px solid #f0ede6;
+            }
+            .admin-table.admin-table-cards td.col-approval::before {
+                content: attr(data-label);
+                font-size: 0.72rem;
+                font-weight: 700;
+                color: var(--color-text-muted);
+                text-transform: uppercase;
+                letter-spacing: 0.4px;
+            }
+            .admin-table.admin-table-cards td.col-approval .admin-approve-form {
+                display: flex;
+                width: 100%;
+                gap: 8px;
+            }
+            .admin-table.admin-table-cards td.col-approval .admin-approve-input {
+                flex: 1;
+                min-width: 0;
+                min-height: 40px;
+                font-size: 1rem;
+            }
+            .admin-table.admin-table-cards td.col-approval .btn {
+                min-height: 40px;
+            }
+            .admin-table.admin-table-cards td.col-actions {
+                grid-column: 1 / -1;
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+                padding-top: 10px;
+                border-top: 1px solid #f0ede6;
+                text-align: left !important;
+                white-space: normal !important;
+            }
+            .admin-table.admin-table-cards td.col-actions .admin-action-btn {
+                flex: 1;
+                min-width: 82px;
+                min-height: 38px;
+                padding: 8px 10px;
+            }
+            .admin-table.admin-table-cards tr.admin-empty-row {
+                display: block;
+                background: #ffffff;
+                border: 1px solid #e5e0d8;
+                border-radius: var(--radius-md);
+            }
+            .admin-table.admin-table-cards tr.admin-empty-row td {
+                display: block;
+                width: 100%;
+            }
+            .admin-filter-form {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+            .admin-filter-search {
+                grid-column: 1 / -1;
+                min-width: 0;
+                width: 100%;
+                min-height: 42px;
+                font-size: 16px;
+            }
+            .admin-filter-select {
+                min-width: 0;
+                width: 100%;
+                min-height: 42px;
+                font-size: 14px;
+            }
+            .admin-filter-actions {
+                grid-column: 1 / -1;
+                width: 100%;
+            }
+            .admin-filter-actions .btn,
+            .admin-filter-actions .admin-action-btn {
+                flex: 1;
+                min-height: 42px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .admin-page-head {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+                margin-bottom: 18px;
+            }
+            .admin-page-actions {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .admin-page-actions .btn {
+                width: 100%;
+                min-height: 42px;
+                padding: 8px 10px !important;
+                font-size: 0.82rem !important;
+            }
+            .admin-grid-stats {
+                gap: 10px;
+                margin-bottom: 16px;
+            }
+            .stat-card {
+                padding: 14px;
+            }
+            .stat-val {
+                font-size: 1.45rem;
+            }
+            .stat-label {
+                font-size: 0.72rem;
+            }
+            .admin-form-row-2 {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+            .admin-field-ctrl {
+                font-size: 16px;
+                min-height: 42px;
+            }
+            .admin-info-banner-inner {
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .admin-page-actions,
+            .admin-filter-form {
+                grid-template-columns: 1fr;
+            }
+            .admin-user-pill {
+                max-width: 115px;
+                font-size: 0.74rem;
+                padding: 4px 8px;
+            }
+        }
+    </style>
+</head>
+<body class="admin-layout">
+    <header class="admin-nav-bar">
+        <div class="container">
+            <div class="admin-nav-inner">
+                <div class="admin-nav-top">
+                    <a href="index.html" class="admin-logo-link">
+                        <img src="../assets/images/logo.svg" alt="Sinemle Pratik Yaşam" class="admin-logo-img">
+                    </a>
+                    <div class="admin-mobile-controls">
+                        <span class="admin-user-pill">Sinem Yönetici</span>
+                        <button type="button" class="admin-menu-toggle" id="adminNavToggle" aria-label="Yönetim Menüsünü Aç" aria-expanded="false">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                <path d="M4 6h16M4 12h16M4 18h16"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="admin-nav-menu" id="adminNavMenu">
+                    <ul class="admin-links">
+                        <li><a href="index.html" class="admin-link ">Genel Bakış</a></li>
+                        <li><a href="products.html" class="admin-link ">Ürün Kataloğu</a></li>
+                        <li><a href="product-edit.html" class="admin-link active">+ Yeni Ürün Ekle</a></li>
+                        <li><a href="import.html" class="admin-link ">Ürün İçe Aktarma / Taslaklar</a></li>
+                    </ul>
+                    <div class="admin-nav-right">
+                        <span class="admin-user-pill admin-user-pill-desktop">Sinem Yönetici</span>
+                        <a href="../index.html" target="_blank" class="admin-action-btn">Siteyi Gör &rarr;</a>
+                        <a href="login.html" class="admin-action-btn danger">Çıkış</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main class="admin-body-wrap">
+        <div class="container">
+
+
+<div class="admin-page-head">
+    <div>
+        <h1 class="admin-page-title">Yeni Ürün Ekle</h1>
+        <p class="admin-page-sub">
+            Kataloğa yeni bir ev ve yaşam ürünü ekleyin.        </p>
+    </div>
+    <div>
+        <a href="products.html" class="admin-action-btn" style="min-height:40px;padding:8px 14px;">&larr; Ürün Listesine Dön</a>
+    </div>
+</div>
+
+
+<form method="POST" enctype="multipart/form-data" class="admin-card">
+    <input type="hidden" name="csrf_token" value="0aaf4526cc77c211d8c26498ea7b3af01bdafc0ae6c1c070d45588c7a6d77222">
+    <div class="admin-form-layout">
+        <div>
+            <div style="margin-bottom:18px;">
+                <label style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:6px;color:var(--color-text-main);">Ürün Adı *</label>
+                <input type="text" name="name" required value="" placeholder="Örn: 360° Dönebilen 2 Katlı Baharatlık" class="admin-field-ctrl" style="font-size:0.95rem;">
+            </div>
+
+            <div class="admin-form-row-2" style="margin-bottom:18px;">
+                <div>
+                    <label style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:6px;color:var(--color-text-main);">Kategori *</label>
+                    <select name="category_id" class="admin-field-ctrl">
+                                                    <option value="1" >Mutfak &amp; Saklama</option>
+                                                    <option value="2" >Dolap &amp; Çekmece</option>
+                                                    <option value="3" >Banyo &amp; Temizlik</option>
+                                                    <option value="4" >Günlük Yaşam</option>
+                                            </select>
+                </div>
+                <div>
+                    <label style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:6px;color:var(--color-text-main);">URL Bağlantısı (Slug)</label>
+                    <input type="text" name="slug" value="" placeholder="Otomatik oluşturulur" class="admin-field-ctrl" style="font-size:0.85rem;">
+                </div>
+            </div>
+
+            <div class="admin-form-row-2" style="margin-bottom:18px;">
+                <div>
+                    <label style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:6px;color:var(--color-brand);">Satış Fiyatı (₺) <span style="font-weight:400;color:var(--color-text-muted);">(Opsiyonel)</span></label>
+                    <input type="number" step="0.01" name="price" value="" placeholder="Boş bırakılabilir (Örn: 449.00)" class="admin-field-ctrl" style="border-color:var(--color-brand);font-size:1.1rem;font-weight:700;color:var(--color-brand);">
+                </div>
+                <div>
+                    <label style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:6px;color:var(--color-text-muted);">Kaynak / Piyasa Fiyatı (₺)</label>
+                    <input type="number" step="0.01" name="source_price" value="" placeholder="Örn: 499.00" class="admin-field-ctrl" style="font-size:0.95rem;">
+                </div>
+            </div>
+
+            <div style="margin-bottom:18px;">
+                <label style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:6px;color:var(--color-text-main);">Kısa Açıklama (Özet)</label>
+                <textarea name="summary" rows="3" placeholder="Ürün kartında veya WhatsApp mesajında kullanılacak kısa tanıtım..." class="admin-field-ctrl" style="font-size:0.85rem;"></textarea>
+            </div>
+
+            <div style="margin-bottom:18px;">
+                <label style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:6px;color:var(--color-text-main);">Detaylı Açıklama</label>
+                <textarea name="description" rows="6" placeholder="Ürün detay sayfasında görüntülenecek detaylı açıklama metni..." class="admin-field-ctrl" style="font-size:0.85rem;"></textarea>
+            </div>
+
+            <div style="margin-bottom:18px;">
+                <label style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:6px;color:var(--color-text-main);">Kaynak Ürün Bağlantısı (URL)</label>
+                <input type="url" name="source_url" value="" placeholder="https://..." class="admin-field-ctrl" style="font-size:0.85rem;">
+            </div>
+        </div>
+
+        <div>
+            <div style="background:#faf9f6;border:1px solid #e5e0d8;padding:18px;border-radius:var(--radius-sm);margin-bottom:20px;">
+                <h3 style="font-size:0.9rem;font-weight:700;margin-bottom:14px;color:var(--color-text-main);">Yayın ve Durum</h3>
+                
+                <label style="display:flex;align-items:center;gap:10px;font-size:0.875rem;min-height:34px;margin-bottom:8px;cursor:pointer;">
+                    <input type="checkbox" name="is_active" value="1" checked style="width:18px;height:18px;">
+                    <span><strong>Sitede Yayında</strong> (Aktif)</span>
+                </label>
+
+                <label style="display:flex;align-items:center;gap:10px;font-size:0.875rem;min-height:34px;margin-bottom:8px;cursor:pointer;">
+                    <input type="checkbox" name="is_draft" value="1"  style="width:18px;height:18px;">
+                    <span style="color:#b45309;"><strong>Taslak Olarak Beklet</strong> (Fiyat onayı bekliyor)</span>
+                </label>
+
+                <label style="display:flex;align-items:center;gap:10px;font-size:0.875rem;min-height:34px;margin-bottom:8px;cursor:pointer;">
+                    <input type="checkbox" name="is_featured" value="1"  style="width:18px;height:18px;">
+                    <span>Öne Çıkan Ürünler Listesinde Göster</span>
+                </label>
+
+                <label style="display:flex;align-items:center;gap:10px;font-size:0.875rem;min-height:34px;margin-bottom:14px;cursor:pointer;">
+                    <input type="checkbox" name="is_best_seller" value="1"  style="width:18px;height:18px;">
+                    <span>Çok Satan Rozeti Ekle</span>
+                </label>
+
+                <div style="margin-top:14px;">
+                    <label style="display:block;font-size:0.8rem;font-weight:600;margin-bottom:4px;color:var(--color-text-main);">Stok Durumu</label>
+                    <select name="stock_status" class="admin-field-ctrl" style="padding:8px 10px;font-size:0.85rem;">
+                        <option value="in_stock" >Stokta Var</option>
+                        <option value="limited" >Tükenmek Üzere</option>
+                        <option value="out_of_stock" >Stokta Yok</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="background:#faf9f6;border:1px solid #e5e0d8;padding:18px;border-radius:var(--radius-sm);margin-bottom:20px;">
+                <h3 style="font-size:0.9rem;font-weight:700;margin-bottom:14px;color:var(--color-text-main);">Ürün Görseli</h3>
+                
+                                <div style="text-align:center;margin-bottom:14px;background:#ffffff;padding:12px;border:1px solid #e5e0d8;border-radius:var(--radius-sm);">
+                    <img src="../assets/images/logo.jpg" alt="" style="max-height:140px;max-width:100%;object-fit:contain;margin-inline:auto;">
+                </div>
+
+                <div style="margin-bottom:12px;">
+                    <label style="display:block;font-size:0.8rem;font-weight:600;margin-bottom:4px;color:var(--color-text-main);">Hazır Görsellerden Seç</label>
+                    <select name="image_url" class="admin-field-ctrl" style="padding:8px 10px;font-size:0.85rem;">
+                                                    <option value="uploads/products/100-lu-muffin-kek-kalibi-ivory-1.webp" >100 Lu Muffin Kek Kalibi Ivory 1</option>
+                                                    <option value="uploads/products/100lu-muffin-cupcake-kalibi-1.webp" >100lu Muffin Cupcake Kalibi 1</option>
+                                                    <option value="uploads/products/11-ayin-sultani-kaligrafi-1.webp" >11 Ayin Sultani Kaligrafi 1</option>
+                                                    <option value="uploads/products/12-li-slikon-mandal-1.webp" >12 Li Slikon Mandal 1</option>
+                                                    <option value="uploads/products/2-li-detay-firca-1.webp" >2 Li Detay Firca 1</option>
+                                                    <option value="uploads/products/2-li-valetta-ogutucu-rocoletta-1.webp" >2 Li Valetta Ogutucu Rocoletta 1</option>
+                                                    <option value="uploads/products/2-li-valetta-portofino-ogutucu-1.webp" >2 Li Valetta Portofino Ogutucu 1</option>
+                                                    <option value="uploads/products/22-cm-gold-sunum-kasigi-1.webp" >22 Cm Gold Sunum Kasigi 1</option>
+                                                    <option value="uploads/products/3-bardakli-termos-1.webp" >3 Bardakli Termos 1</option>
+                                                    <option value="uploads/products/3-lu-gumus-sunum-masasi-1.webp" >3 Lu Gumus Sunum Masasi 1</option>
+                                                    <option value="uploads/products/3-lu-gumus-sunum-masasi-2.webp" >3 Lu Gumus Sunum Masasi 2</option>
+                                                    <option value="uploads/products/3-lu-kurulama-bezi-miss-clean-4040-1.webp" >3 Lu Kurulama Bezi Miss Clean 4040 1</option>
+                                                    <option value="uploads/products/3-lu-kurulama-bezi-miss-clean-4040-2.webp" >3 Lu Kurulama Bezi Miss Clean 4040 2</option>
+                                                    <option value="uploads/products/3d-kedi-figurlu-kupa-450-ml-tohana-1.webp" >3d Kedi Figurlu Kupa 450 Ml Tohana 1</option>
+                                                    <option value="uploads/products/3lu-cay-suzgeci-5-6-7-cm-1.webp" >3lu Cay Suzgeci 5 6 7 Cm 1</option>
+                                                    <option value="uploads/products/3lu-celik-suzgec-buyuk-boy-16-18-20-cm-1.webp" >3lu Celik Suzgec Buyuk Boy 16 18 20 Cm 1</option>
+                                                    <option value="uploads/products/4-adet-igneli-yorgan-klipsi-beyaz-1.webp" >4 Adet Igneli Yorgan Klipsi Beyaz 1</option>
+                                                    <option value="uploads/products/4-adet-igneli-yorgan-klipsi-gri-1.webp" >4 Adet Igneli Yorgan Klipsi Gri 1</option>
+                                                    <option value="uploads/products/4-adet-igneli-yorgan-klipsi-mavi-1.webp" >4 Adet Igneli Yorgan Klipsi Mavi 1</option>
+                                                    <option value="uploads/products/4-adet-igneli-yorgan-klipsi-pembe-1.webp" >4 Adet Igneli Yorgan Klipsi Pembe 1</option>
+                                                    <option value="uploads/products/4-lu-zor-kir-bezi-1.webp" >4 Lu Zor Kir Bezi 1</option>
+                                                    <option value="uploads/products/47-ml-kahve-termosu-stanley-1.webp" >47 Ml Kahve Termosu Stanley 1</option>
+                                                    <option value="uploads/products/6li-seffaf-aski-1.webp" >6li Seffaf Aski 1</option>
+                                                    <option value="uploads/products/9-lu-cep-pecete-desenli-1.webp" >9 Lu Cep Pecete Desenli 1</option>
+                                                    <option value="uploads/products/9-parca-karistirma-rendeleme-saklama-kabi-1.webp" >9 Parca Karistirma Rendeleme Saklama Kabi 1</option>
+                                                    <option value="uploads/products/ahsap-gorunumlu-yatak-ucu-led-lamba-sensorlu-1.webp" >Ahsap Gorunumlu Yatak Ucu Led Lamba Sensorlu 1</option>
+                                                    <option value="uploads/products/ahsap-gorunumlu-yatak-ucu-led-lamba-sensorlu-2.webp" >Ahsap Gorunumlu Yatak Ucu Led Lamba Sensorlu 2</option>
+                                                    <option value="uploads/products/ahsap-gorunumlu-yatak-ucu-led-lamba-sensorlu-3.webp" >Ahsap Gorunumlu Yatak Ucu Led Lamba Sensorlu 3</option>
+                                                    <option value="uploads/products/ahsap-nihale-acik-ceviz-1.webp" >Ahsap Nihale Acik Ceviz 1</option>
+                                                    <option value="uploads/products/ahsap-sapli-rulo-hamur-acici-ahsap-merdane-1.webp" >Ahsap Sapli Rulo Hamur Acici Ahsap Merdane 1</option>
+                                                    <option value="uploads/products/akasya-sapli-silikon-cirpici-ivory-m-boyut-1.webp" >Akasya Sapli Silikon Cirpici Ivory M Boyut 1</option>
+                                                    <option value="uploads/products/akasya-sapli-slikon-cirpici-s-boyut-1.webp" >Akasya Sapli Slikon Cirpici S Boyut 1</option>
+                                                    <option value="uploads/products/akasya-serisi-celik-cirpici-1.webp" >Akasya Serisi Celik Cirpici 1</option>
+                                                    <option value="uploads/products/akasya-serisi-celik-cirpici-2.webp" >Akasya Serisi Celik Cirpici 2</option>
+                                                    <option value="uploads/products/akasya-serisi-sebze-meyve-oyacagi-1.webp" >Akasya Serisi Sebze Meyve Oyacagi 1</option>
+                                                    <option value="uploads/products/alman-pecetesi-kurulama-bezi-pamuklu-kumas-5070-cm-kirmizi-10-adet-1.webp" >Alman Pecetesi Kurulama Bezi Pamuklu Kumas 5070 Cm Kirmizi 10 Adet 1</option>
+                                                    <option value="uploads/products/alman-pecetesi-kurulama-bezi-pamuklu-kumas-5070-cm-mavi-10-adet-1.webp" >Alman Pecetesi Kurulama Bezi Pamuklu Kumas 5070 Cm Mavi 10 Adet 1</option>
+                                                    <option value="uploads/products/alman-pecetesi-kurulama-bezi-pamuklu-kumas-5070-cm-mor-10-lu-1.webp" >Alman Pecetesi Kurulama Bezi Pamuklu Kumas 5070 Cm Mor 10 Lu 1</option>
+                                                    <option value="uploads/products/alman-pecetesi-kurulama-bezi-pamuklu-kumas-5070-cm-pembe-10-adet-1.webp" >Alman Pecetesi Kurulama Bezi Pamuklu Kumas 5070 Cm Pembe 10 Adet 1</option>
+                                                    <option value="uploads/products/alman-pecetesi-kurulama-bezi-pamuklu-kumas-5070-cm-sari-10-adet-1.webp" >Alman Pecetesi Kurulama Bezi Pamuklu Kumas 5070 Cm Sari 10 Adet 1</option>
+                                                    <option value="uploads/products/alman-pecetesi-kurulama-bezi-pamuklu-kumas-5070-cm-siyah-1.webp" >Alman Pecetesi Kurulama Bezi Pamuklu Kumas 5070 Cm Siyah 1</option>
+                                                    <option value="uploads/products/alman-pecetesi-kurulama-bezi-pamuklu-kumas-5070-cm-turuncu-1.webp" >Alman Pecetesi Kurulama Bezi Pamuklu Kumas 5070 Cm Turuncu 1</option>
+                                                    <option value="uploads/products/alman-pecetesi-kurulama-bezi-pamuklu-kumas-5070-cm-yesil-10-adet-1.webp" >Alman Pecetesi Kurulama Bezi Pamuklu Kumas 5070 Cm Yesil 10 Adet 1</option>
+                                                    <option value="uploads/products/amazing-banyo-temizleyici-ve-kirec-sokucu-1.webp" >Amazing Banyo Temizleyici Ve Kirec Sokucu 1</option>
+                                                    <option value="uploads/products/amazing-utu-spreyi-1.webp" >Amazing Utu Spreyi 1</option>
+                                                    <option value="uploads/products/araba-semsiyesi-1.webp" >Araba Semsiyesi 1</option>
+                                                    <option value="uploads/products/araba-yikama-bezi-50-70-kalin-1.webp" >Araba Yikama Bezi 50 70 Kalin 1</option>
+                                                    <option value="uploads/products/arow-6li-yemek-catali-cubuk-1.webp" >Arow 6li Yemek Catali Cubuk 1</option>
+                                                    <option value="uploads/products/arow-6li-yemek-kasigi-1.webp" >Arow 6li Yemek Kasigi 1</option>
+                                                    <option value="uploads/products/arow-supla-polyester-1.webp" >Arow Supla Polyester 1</option>
+                                                    <option value="uploads/products/atomy-8-li-dis-fircasi-1.webp" >Atomy 8 Li Dis Fircasi 1</option>
+                                                    <option value="uploads/products/atomy-8-li-dis-fircasi-2.webp" >Atomy 8 Li Dis Fircasi 2</option>
+                                                    <option value="uploads/products/atomy-dis-fircasi-1.webp" >Atomy Dis Fircasi 1</option>
+                                                    <option value="uploads/products/atomy-dis-macunu-1.webp" >Atomy Dis Macunu 1</option>
+                                                    <option value="uploads/products/atomy-dis-macunu-2.webp" >Atomy Dis Macunu 2</option>
+                                                    <option value="uploads/products/ayarlanabilir-cekmece-ici-kasiklik-1.webp" >Ayarlanabilir Cekmece Ici Kasiklik 1</option>
+                                                    <option value="uploads/products/battal-boy-ranforce-nevresim-takimi-lastikli-carsaf-tuy-1.webp" >Battal Boy Ranforce Nevresim Takimi Lastikli Carsaf Tuy 1</option>
+                                                    <option value="uploads/products/battal-jarse-guprurlu-acik-zemin-sofra-bezi-karma-model-200x200-1.webp" >Battal Jarse Guprurlu Acik Zemin Sofra Bezi Karma Model 200x200 1</option>
+                                                    <option value="uploads/products/bawer-2in1-ince-uclu-yuz-icin-tuy-alici-kas-biyik-epilasyon-aleti-1.webp" >Bawer 2in1 Ince Uclu Yuz Icin Tuy Alici Kas Biyik Epilasyon Aleti 1</option>
+                                                    <option value="uploads/products/baysa-3lu-kelepceli-kek-kalibi-yuvarlak-1.webp" >Baysa 3lu Kelepceli Kek Kalibi Yuvarlak 1</option>
+                                                    <option value="uploads/products/baysa-luks-turbo-soyacak-1.webp" >Baysa Luks Turbo Soyacak 1</option>
+                                                    <option value="uploads/products/baysa-luks-turbo-soyacak-2.webp" >Baysa Luks Turbo Soyacak 2</option>
+                                                    <option value="uploads/products/baysa-mini-sabun-parfumlu-cicek-desenli-1.webp" >Baysa Mini Sabun Parfumlu Cicek Desenli 1</option>
+                                                    <option value="uploads/products/baysa-silikon-gogus-pedi-cift-1.webp" >Baysa Silikon Gogus Pedi Cift 1</option>
+                                                    <option value="uploads/products/beslenme-cantasi-1.webp" >Beslenme Cantasi 1</option>
+                                                    <option value="uploads/products/bicak-bileyici-klasik-3-asamali-1.webp" >Bicak Bileyici Klasik 3 Asamali 1</option>
+                                                    <option value="uploads/products/bluetooth-baskul-1.webp" >Bluetooth Baskul 1</option>
+                                                    <option value="uploads/products/bluetooth-baskul-2.webp" >Bluetooth Baskul 2</option>
+                                                    <option value="uploads/products/bonaventura-2li-dil-temizleyici-mextal-saklama-kutulu-valetta-1.webp" >Bonaventura 2li Dil Temizleyici Mextal Saklama Kutulu Valetta 1</option>
+                                                    <option value="uploads/products/buyuk-boy-kulplu-celik-suzgec-1.webp" >Buyuk Boy Kulplu Celik Suzgec 1</option>
+                                                    <option value="uploads/products/buz-kalibi-33lu-kapakli-1.webp" >Buz Kalibi 33lu Kapakli 1</option>
+                                                    <option value="uploads/products/buzdolabi-poseti-1-kiloluk-1.webp" >Buzdolabi Poseti 1 Kiloluk 1</option>
+                                                    <option value="uploads/products/cam-pipet-6-li-1.webp" >Cam Pipet 6 Li 1</option>
+                                                    <option value="uploads/products/cata-sensorlu-led-lamba-1.webp" >Cata Sensorlu Led Lamba 1</option>
+                                                    <option value="uploads/products/catal-kasik-saklama-kutusu-1.webp" >Catal Kasik Saklama Kutusu 1</option>
+                                                    <option value="uploads/products/cay-suzgeci-1.webp" >Cay Suzgeci 1</option>
+                                                    <option value="uploads/products/cekpasli-banyo-fircasi-1.webp" >Cekpasli Banyo Fircasi 1</option>
+                                                    <option value="uploads/products/celik-kasiklik-1.webp" >Celik Kasiklik 1</option>
+                                                    <option value="uploads/products/celik-mataralar-500-ml-1.webp" >Celik Mataralar 500 Ml 1</option>
+                                                    <option value="uploads/products/celik-mataralar-500-ml-2.webp" >Celik Mataralar 500 Ml 2</option>
+                                                    <option value="uploads/products/celik-mataralar-500-ml-3.webp" >Celik Mataralar 500 Ml 3</option>
+                                                    <option value="uploads/products/chef-star-ceviz-kiracagi-1.webp" >Chef Star Ceviz Kiracagi 1</option>
+                                                    <option value="uploads/products/chef-star-findik-kiracagi-dokum-1-1.webp" >Chef Star Findik Kiracagi Dokum 1 1</option>
+                                                    <option value="uploads/products/cift-kisilik-pamuklu-sivi-gecirmez-lastikli-alez-180200-1.webp" >Cift Kisilik Pamuklu Sivi Gecirmez Lastikli Alez 180200 1</option>
+                                                    <option value="uploads/products/cimbizli-firca-1.webp" >Cimbizli Firca 1</option>
+                                                    <option value="uploads/products/clonet-extra-w41-banyo-temizleyici-kirec-cozucu-1.webp" >Clonet Extra W41 Banyo Temizleyici Kirec Cozucu 1</option>
+                                                    <option value="uploads/products/cocuk-tableti-lcd-85-inc-dijital-kalemli-cizim-yazi-tahtasi-1.webp" >Cocuk Tableti Lcd 85 Inc Dijital Kalemli Cizim Yazi Tahtasi 1</option>
+                                                    <option value="uploads/products/cok-amacli-rende-lacivert-siyah-yesil-buyuk-boy-1.webp" >Cok Amacli Rende Lacivert Siyah Yesil Buyuk Boy 1</option>
+                                                    <option value="uploads/products/cooker-2lt-celik-termos-1.webp" >Cooker 2lt Celik Termos 1</option>
+                                                    <option value="uploads/products/cooker-500-ml-celik-termos-1.webp" >Cooker 500 Ml Celik Termos 1</option>
+                                                    <option value="uploads/products/cooker-berlin-6li-cerezlik-1.webp" >Cooker Berlin 6li Cerezlik 1</option>
+                                                    <option value="uploads/products/cooker-tokyo-6li-cerezlik-seti-1.webp" >Cooker Tokyo 6li Cerezlik Seti 1</option>
+                                                    <option value="uploads/products/detarjan-hazneli-wc-fircasi-1.webp" >Detarjan Hazneli Wc Fircasi 1</option>
+                                                    <option value="uploads/products/deterjan-hazneli-silikon-klozet-fircasi-klozet-temizleme-fircasi-1.webp" >Deterjan Hazneli Silikon Klozet Fircasi Klozet Temizleme Fircasi 1</option>
+                                                    <option value="uploads/products/dijital-gida-termometresi-yiyecek-sivi-gida-sicaklik-olcer-1.webp" >Dijital Gida Termometresi Yiyecek Sivi Gida Sicaklik Olcer 1</option>
+                                                    <option value="uploads/products/dilimli-kek-kalibi-dokum-1.webp" >Dilimli Kek Kalibi Dokum 1</option>
+                                                    <option value="uploads/products/dip-kose-bucak-temizleme-mopu-1-yedek-bezli-1.webp" >Dip Kose Bucak Temizleme Mopu 1 Yedek Bezli 1</option>
+                                                    <option value="uploads/products/dokum-krep-tava-1.webp" >Dokum Krep Tava 1</option>
+                                                    <option value="uploads/products/dokum-sos-tavasi-1.webp" >Dokum Sos Tavasi 1</option>
+                                                    <option value="uploads/products/dondurma-ve-kurabiye-kasigi-paslanmaz-1.webp" >Dondurma Ve Kurabiye Kasigi Paslanmaz 1</option>
+                                                    <option value="uploads/products/doner-baslikli-sarjli-temizlik-fircasi-hot-power-1.webp" >Doner Baslikli Sarjli Temizlik Fircasi Hot Power 1</option>
+                                                    <option value="uploads/products/dus-bonesi-onden-dugmeli-1.webp" >Dus Bonesi Onden Dugmeli 1</option>
+                                                    <option value="uploads/products/duz-sunum-tepsisi-1.webp" >Duz Sunum Tepsisi 1</option>
+                                                    <option value="uploads/products/duz-uclu-solingen-bicak-1.webp" >Duz Uclu Solingen Bicak 1</option>
+                                                    <option value="uploads/products/elektronik-kulluk-1.webp" >Elektronik Kulluk 1</option>
+                                                    <option value="uploads/products/everton-rt-878-gunes-paneli-fenerli-1.webp" >Everton Rt 878 Gunes Paneli Fenerli 1</option>
+                                                    <option value="uploads/products/everton-rt-gramafonlu-1.webp" >Everton Rt Gramafonlu 1</option>
+                                                    <option value="uploads/products/falez-auris-x-large-9-parca-set-gri-ucretsiz-kargo-1.webp" >Falez Auris X Large 9 Parca Set Gri Ucretsiz Kargo 1</option>
+                                                    <option value="uploads/products/falez-auris-x-large-9-parca-set-krem-ucretsiz-kargo-1.webp" >Falez Auris X Large 9 Parca Set Krem Ucretsiz Kargo 1</option>
+                                                    <option value="uploads/products/falez-granit-serafit-24-cm-derin-tencere-1.webp" >Falez Granit Serafit 24 Cm Derin Tencere 1</option>
+                                                    <option value="uploads/products/falez-granit-serafit-24-cm-tava-1.webp" >Falez Granit Serafit 24 Cm Tava 1</option>
+                                                    <option value="uploads/products/falez-granit-serafit-26-cm-tava-1.webp" >Falez Granit Serafit 26 Cm Tava 1</option>
+                                                    <option value="uploads/products/forscher-amazing-cleaner-cok-amacli-temizleyici-leke-cikarici-475-ml-1.webp" >Forscher Amazing Cleaner Cok Amacli Temizleyici Leke Cikarici 475 Ml 1</option>
+                                                    <option value="uploads/products/forscher-amazing-glass-cam-temizleyici-parlatici-yagmur-camur-kaydirici-sprey-1.webp" >Forscher Amazing Glass Cam Temizleyici Parlatici Yagmur Camur Kaydirici Sprey 1</option>
+                                                    <option value="uploads/products/forscher-make-today-amazing-500-ml-oda-ve-kumas-kokusu-huzur-1.webp" >Forscher Make Today Amazing 500 Ml Oda Ve Kumas Kokusu Huzur 1</option>
+                                                    <option value="uploads/products/forscher-make-today-amazing-degrease-firin-ve-izgara-temizleyici-sprey-1.webp" >Forscher Make Today Amazing Degrease Firin Ve Izgara Temizleyici Sprey 1</option>
+                                                    <option value="uploads/products/gardenya-ekru-antika-desenli-masa-ortusu-160x220-cm-capucino-1.webp" >Gardenya Ekru Antika Desenli Masa Ortusu 160x220 Cm Capucino 1</option>
+                                                    <option value="uploads/products/gardenya-ekru-antika-desenli-masa-ortusu-160x220-cm-gri-1.webp" >Gardenya Ekru Antika Desenli Masa Ortusu 160x220 Cm Gri 1</option>
+                                                    <option value="uploads/products/gardenya-ekru-antika-desenli-masa-ortusu-160x220-cm-krem-1.webp" >Gardenya Ekru Antika Desenli Masa Ortusu 160x220 Cm Krem 1</option>
+                                                    <option value="uploads/products/genis-krema-spatulasi-metal-25-cm-1.webp" >Genis Krema Spatulasi Metal 25 Cm 1</option>
+                                                    <option value="uploads/products/gold-sunum-tepsisi-dikdortgen-1.webp" >Gold Sunum Tepsisi Dikdortgen 1</option>
+                                                    <option value="uploads/products/hali-kilim-kaydirmaz-cirtli-set-10-adet-1.webp" >Hali Kilim Kaydirmaz Cirtli Set 10 Adet 1</option>
+                                                    <option value="uploads/products/halkali-kalin-firin-mati-silpat-9-ml-kirmizi-1.webp" >Halkali Kalin Firin Mati Silpat 9 Ml Kirmizi 1</option>
+                                                    <option value="uploads/products/hamburger-kofte-aparati-1.webp" >Hamburger Kofte Aparati 1</option>
+                                                    <option value="uploads/products/hamur-kesme-spatulasi-paslanmaz-celik-1.webp" >Hamur Kesme Spatulasi Paslanmaz Celik 1</option>
+                                                    <option value="uploads/products/hamur-mati-4565-cm-buyuk-boy-mor-1.webp" >Hamur Mati 4565 Cm Buyuk Boy Mor 1</option>
+                                                    <option value="uploads/products/hasir-piknik-ortusu-1.webp" >Hasir Piknik Ortusu 1</option>
+                                                    <option value="uploads/products/hasir-piknik-ortusu-2.webp" >Hasir Piknik Ortusu 2</option>
+                                                    <option value="uploads/products/havlulu-mutfak-onlugu-karma-renk-1.webp" >Havlulu Mutfak Onlugu Karma Renk 1</option>
+                                                    <option value="uploads/products/hesap-makinasi-gunes-enerjili-1.webp" >Hesap Makinasi Gunes Enerjili 1</option>
+                                                    <option value="uploads/products/hong-fu-su-gecirmez-buyuk-kapasiteli-katlanabilir-seyahat-cantasi-lila-1.webp" >Hong Fu Su Gecirmez Buyuk Kapasiteli Katlanabilir Seyahat Cantasi Lila 1</option>
+                                                    <option value="uploads/products/hosgeldin-ramazan-gold-kaligrafi-1.webp" >Hosgeldin Ramazan Gold Kaligrafi 1</option>
+                                                    <option value="uploads/products/hosgeldin-ramazan-gold-kaligrafi-2.webp" >Hosgeldin Ramazan Gold Kaligrafi 2</option>
+                                                    <option value="uploads/products/ikea-model-patates-ezici-1.webp" >Ikea Model Patates Ezici 1</option>
+                                                    <option value="uploads/products/ikea-model-patates-ezici-2.webp" >Ikea Model Patates Ezici 2</option>
+                                                    <option value="uploads/products/ikea-model-sarimsak-ezici-1.webp" >Ikea Model Sarimsak Ezici 1</option>
+                                                    <option value="uploads/products/ilbays-3lu-koyu-seri-mikrofiber-temizlik-bezi-40x60-cm-1.webp" >Ilbays 3lu Koyu Seri Mikrofiber Temizlik Bezi 40x60 Cm 1</option>
+                                                    <option value="uploads/products/ilbays-acik-renk-seri-1.webp" >Ilbays Acik Renk Seri 1</option>
+                                                    <option value="uploads/products/inoks-sunger-1-cift-1.webp" >Inoks Sunger 1 Cift 1</option>
+                                                    <option value="uploads/products/inoks-sunger-1-cift-2.webp" >Inoks Sunger 1 Cift 2</option>
+                                                    <option value="uploads/products/istiridye-sivi-sabunluk-1.webp" >Istiridye Sivi Sabunluk 1</option>
+                                                    <option value="uploads/products/ithal-2-katli-ovma-tel-bez-1.webp" >Ithal 2 Katli Ovma Tel Bez 1</option>
+                                                    <option value="uploads/products/ithal-mutfak-makasi-1.webp" >Ithal Mutfak Makasi 1</option>
+                                                    <option value="uploads/products/ithal-pratik-lux-elektrikli-ogutucu-guclu-seri-630w-1.webp" >Ithal Pratik Lux Elektrikli Ogutucu Guclu Seri 630w 1</option>
+                                                    <option value="uploads/products/ithal-pratik-lux-elektrikli-ogutucu-guclu-seri-630w-2.webp" >Ithal Pratik Lux Elektrikli Ogutucu Guclu Seri 630w 2</option>
+                                                    <option value="uploads/products/ivory-100lu-krema-sikma-torbasi-1.webp" >Ivory 100lu Krema Sikma Torbasi 1</option>
+                                                    <option value="uploads/products/ivory-100lu-tabak-bonediger-bone-ile-ayni-1.webp" >Ivory 100lu Tabak Bonediger Bone Ile Ayni 1</option>
+                                                    <option value="uploads/products/ivory-2-li-sunum-masa-seti-gumus-1.webp" >Ivory 2 Li Sunum Masa Seti Gumus 1</option>
+                                                    <option value="uploads/products/ivory-6-dalli-lale-vazo-susu-beyaz-1.webp" >Ivory 6 Dalli Lale Vazo Susu Beyaz 1</option>
+                                                    <option value="uploads/products/ivory-6-dalli-lale-vazo-susu-pembe-1.webp" >Ivory 6 Dalli Lale Vazo Susu Pembe 1</option>
+                                                    <option value="uploads/products/ivory-6-dalli-lale-vazo-susu-pudra-1.webp" >Ivory 6 Dalli Lale Vazo Susu Pudra 1</option>
+                                                    <option value="uploads/products/ivory-6-li-korneo-kalibi-1.webp" >Ivory 6 Li Korneo Kalibi 1</option>
+                                                    <option value="uploads/products/ivory-ahsap-sapli-ceviz-kiracagi-1.webp" >Ivory Ahsap Sapli Ceviz Kiracagi 1</option>
+                                                    <option value="uploads/products/ivory-ayarlanabilir-kek-kalibi-16-30-cm-yuvarlak-1.webp" >Ivory Ayarlanabilir Kek Kalibi 16 30 Cm Yuvarlak 1</option>
+                                                    <option value="uploads/products/ivory-bambu-2li-tuzluk-1.webp" >Ivory Bambu 2li Tuzluk 1</option>
+                                                    <option value="uploads/products/ivory-cam-sivi-sabunluk-standli-koku-cubuklu-1.webp" >Ivory Cam Sivi Sabunluk Standli Koku Cubuklu 1</option>
+                                                    <option value="uploads/products/ivory-celik-cimbiz-masa-1.webp" >Ivory Celik Cimbiz Masa 1</option>
+                                                    <option value="uploads/products/ivory-celik-sapli-patates-ezici-1.webp" >Ivory Celik Sapli Patates Ezici 1</option>
+                                                    <option value="uploads/products/ivory-celik-sapli-patates-ezici-2.webp" >Ivory Celik Sapli Patates Ezici 2</option>
+                                                    <option value="uploads/products/ivory-celik-servis-kasigi-25cm-buyuk-boy-1.webp" >Ivory Celik Servis Kasigi 25cm Buyuk Boy 1</option>
+                                                    <option value="uploads/products/ivory-celik-servis-kasik-ivo-me-142-1.webp" >Ivory Celik Servis Kasik Ivo Me 142 1</option>
+                                                    <option value="uploads/products/ivory-celik-servis-kepcesi-ivo-me-140-1.webp" >Ivory Celik Servis Kepcesi Ivo Me 140 1</option>
+                                                    <option value="uploads/products/ivory-celik-servis-kevgir-ivo-me-141-1.webp" >Ivory Celik Servis Kevgir Ivo Me 141 1</option>
+                                                    <option value="uploads/products/ivory-celik-servis-spatula-ivo-me-143-1.webp" >Ivory Celik Servis Spatula Ivo Me 143 1</option>
+                                                    <option value="uploads/products/ivory-derin-firin-tepsisi-34x24-cm-ivo-ekk29-1.webp" >Ivory Derin Firin Tepsisi 34x24 Cm Ivo Ekk29 1</option>
+                                                    <option value="uploads/products/ivory-dijital-mutfak-terazisi-tartisi-10-kg-1.webp" >Ivory Dijital Mutfak Terazisi Tartisi 10 Kg 1</option>
+                                                    <option value="uploads/products/ivory-firin-tepsisi-olcu-24-28-32-1.webp" >Ivory Firin Tepsisi Olcu 24 28 32 1</option>
+                                                    <option value="uploads/products/ivory-firin-tepsisi-olcu-24-28-32-2.webp" >Ivory Firin Tepsisi Olcu 24 28 32 2</option>
+                                                    <option value="uploads/products/ivory-fonksiyonel-mandolin-rende-rnd-142-1.webp" >Ivory Fonksiyonel Mandolin Rende Rnd 142 1</option>
+                                                    <option value="uploads/products/ivory-kulplu-sepet-suzgec-1.webp" >Ivory Kulplu Sepet Suzgec 1</option>
+                                                    <option value="uploads/products/ivory-kurabiye-kalibi-seti-12-parca-ivopst-205-1.webp" >Ivory Kurabiye Kalibi Seti 12 Parca Ivopst 205 1</option>
+                                                    <option value="uploads/products/ivory-lux-paslanmaz-celik-servis-catali-me-128-1.webp" >Ivory Lux Paslanmaz Celik Servis Catali Me 128 1</option>
+                                                    <option value="uploads/products/ivory-muffin-kek-kalibi-yeni-seri-derin-24-gozlu-1.webp" >Ivory Muffin Kek Kalibi Yeni Seri Derin 24 Gozlu 1</option>
+                                                    <option value="uploads/products/ivory-paslanmaz-servis-kepcesi-mini-1.webp" >Ivory Paslanmaz Servis Kepcesi Mini 1</option>
+                                                    <option value="uploads/products/ivory-paslanmaz-servis-kepcesi-mini-2.webp" >Ivory Paslanmaz Servis Kepcesi Mini 2</option>
+                                                    <option value="uploads/products/ivory-patates-ezici-ahsap-sapli-ivo-9816-1.webp" >Ivory Patates Ezici Ahsap Sapli Ivo 9816 1</option>
+                                                    <option value="uploads/products/ivory-silikon-derin-kasik-kirmizi-1.webp" >Ivory Silikon Derin Kasik Kirmizi 1</option>
+                                                    <option value="uploads/products/ivory-silikon-derin-kasik-krem-1.webp" >Ivory Silikon Derin Kasik Krem 1</option>
+                                                    <option value="uploads/products/ivory-silikon-derin-kasik-pembe-1.webp" >Ivory Silikon Derin Kasik Pembe 1</option>
+                                                    <option value="uploads/products/ivory-silikon-derin-kasik-siyah-1.webp" >Ivory Silikon Derin Kasik Siyah 1</option>
+                                                    <option value="uploads/products/ivory-silikon-kevgir-gri-1.webp" >Ivory Silikon Kevgir Gri 1</option>
+                                                    <option value="uploads/products/ivory-silikon-kevgir-kirmizi-1.webp" >Ivory Silikon Kevgir Kirmizi 1</option>
+                                                    <option value="uploads/products/ivory-silikon-kevgir-krem-1.webp" >Ivory Silikon Kevgir Krem 1</option>
+                                                    <option value="uploads/products/ivory-silikon-kevgir-pembe-1.webp" >Ivory Silikon Kevgir Pembe 1</option>
+                                                    <option value="uploads/products/ivory-silikon-kevgir-siyah-1.webp" >Ivory Silikon Kevgir Siyah 1</option>
+                                                    <option value="uploads/products/ivory-silikon-masa-1.webp" >Ivory Silikon Masa 1</option>
+                                                    <option value="uploads/products/ivory-silikon-mutfak-seti-3-lu-ivo-sl-210-kirmizi-krem-firca-spatula-cirpici-1.webp" >Ivory Silikon Mutfak Seti 3 Lu Ivo Sl 210 Kirmizi Krem Firca Spatula Cirpici 1</option>
+                                                    <option value="uploads/products/ivory-silikon-mutfak-seti-3-lu-ivo-sl-210-kirmizi-krem-firca-spatula-cirpici-2.webp" >Ivory Silikon Mutfak Seti 3 Lu Ivo Sl 210 Kirmizi Krem Firca Spatula Cirpici 2</option>
+                                                    <option value="uploads/products/ivory-silikon-mutfak-seti-3-lu-kirmizi-kepce-spatula-kevgir-1.webp" >Ivory Silikon Mutfak Seti 3 Lu Kirmizi Kepce Spatula Kevgir 1</option>
+                                                    <option value="uploads/products/ivory-silikon-pilav-kasigi-gri-1.webp" >Ivory Silikon Pilav Kasigi Gri 1</option>
+                                                    <option value="uploads/products/ivory-silikon-pilav-kasigi-kirmizi-1.webp" >Ivory Silikon Pilav Kasigi Kirmizi 1</option>
+                                                    <option value="uploads/products/ivory-silikon-pilav-kasigi-krem-1.webp" >Ivory Silikon Pilav Kasigi Krem 1</option>
+                                                    <option value="uploads/products/ivory-silikon-pilav-kasigi-pembe-1.webp" >Ivory Silikon Pilav Kasigi Pembe 1</option>
+                                                    <option value="uploads/products/ivory-silikon-pilav-kasigi-siyah-1.webp" >Ivory Silikon Pilav Kasigi Siyah 1</option>
+                                                    <option value="uploads/products/ivory-silikon-spatula-kirmizi-1.webp" >Ivory Silikon Spatula Kirmizi 1</option>
+                                                    <option value="uploads/products/ivory-silikon-spatula-krem-1.webp" >Ivory Silikon Spatula Krem 1</option>
+                                                    <option value="uploads/products/ivory-silikon-spatula-pembe-1.webp" >Ivory Silikon Spatula Pembe 1</option>
+                                                    <option value="uploads/products/ivory-silikon-yumurta-fircasi-sl-0057-karma-renk-1.webp" >Ivory Silikon Yumurta Fircasi Sl 0057 Karma Renk 1</option>
+                                                    <option value="uploads/products/ivory-siyirici-yan-spatula-1.webp" >Ivory Siyirici Yan Spatula 1</option>
+                                                    <option value="uploads/products/ivory-slikon-mutfak-seti-3-lu-kepce-spatula-kevgir-pembe-1.webp" >Ivory Slikon Mutfak Seti 3 Lu Kepce Spatula Kevgir Pembe 1</option>
+                                                    <option value="uploads/products/ivory-su-pompasi-kucuk-boy-1.webp" >Ivory Su Pompasi Kucuk Boy 1</option>
+                                                    <option value="uploads/products/ivory-sunum-kagidi-50-li-1.webp" >Ivory Sunum Kagidi 50 Li 1</option>
+                                                    <option value="uploads/products/ivory-tekli-bulasik-teli-ivo-bt09-1.webp" >Ivory Tekli Bulasik Teli Ivo Bt09 1</option>
+                                                    <option value="uploads/products/ivory-tenceresi-bonesi-1.webp" >Ivory Tenceresi Bonesi 1</option>
+                                                    <option value="uploads/products/ivory-yayli-spiral-celik-cirpici-cr-213-1.webp" >Ivory Yayli Spiral Celik Cirpici Cr 213 1</option>
+                                                    <option value="uploads/products/jarse-gupurlu-sofra-bezi-150150-1.webp" >Jarse Gupurlu Sofra Bezi 150150 1</option>
+                                                    <option value="uploads/products/kadir-ezild-kyre-okyanus-kokulu-camasir-parfumu-210gr-1.webp" >Kadir Ezild Kyre Okyanus Kokulu Camasir Parfumu 210gr 1</option>
+                                                    <option value="uploads/products/kadir-ezildi-kyre-lavanta-camasir-parfumu-210-gr-1.webp" >Kadir Ezildi Kyre Lavanta Camasir Parfumu 210 Gr 1</option>
+                                                    <option value="uploads/products/kadir-ezildi-kyre-menthol-balm-1.webp" >Kadir Ezildi Kyre Menthol Balm 1</option>
+                                                    <option value="uploads/products/kadir-ezildi-kyre-zeytinyagli-sungerli-dogal-sabun-1.webp" >Kadir Ezildi Kyre Zeytinyagli Sungerli Dogal Sabun 1</option>
+                                                    <option value="uploads/products/kadir-ezildikyre-beyaz-orkide-camasir-parfumu-210-gr-1.webp" >Kadir Ezildikyre Beyaz Orkide Camasir Parfumu 210 Gr 1</option>
+                                                    <option value="uploads/products/kalin-puf-bez-3-lu-karakus-1.webp" >Kalin Puf Bez 3 Lu Karakus 1</option>
+                                                    <option value="uploads/products/kamp-ocagi-senpang-1.webp" >Kamp Ocagi Senpang 1</option>
+                                                    <option value="uploads/products/karakus-3-lu-tezgah-bezi-1.webp" >Karakus 3 Lu Tezgah Bezi 1</option>
+                                                    <option value="uploads/products/karakus-click-mop-kendinden-kiskacli-1.webp" >Karakus Click Mop Kendinden Kiskacli 1</option>
+                                                    <option value="uploads/products/karakus-dus-bonesi-1.webp" >Karakus Dus Bonesi 1</option>
+                                                    <option value="uploads/products/karakus-kadife-desenli-mutfak-bezi-3-lu-3030-cm-1.webp" >Karakus Kadife Desenli Mutfak Bezi 3 Lu 3030 Cm 1</option>
+                                                    <option value="uploads/products/kare-makyaj-aynasi-1.webp" >Kare Makyaj Aynasi 1</option>
+                                                    <option value="uploads/products/kasap-satiri-100-el-yapimi-1.webp" >Kasap Satiri 100 El Yapimi 1</option>
+                                                    <option value="uploads/products/katli-yumurtalik-30lu-1.webp" >Katli Yumurtalik 30lu 1</option>
+                                                    <option value="uploads/products/kizartma-tenceresi-22-cm-emaye-kahramanlar-1.webp" >Kizartma Tenceresi 22 Cm Emaye Kahramanlar 1</option>
+                                                    <option value="uploads/products/kokulu-nihale-silikon-1.webp" >Kokulu Nihale Silikon 1</option>
+                                                    <option value="uploads/products/koz-matik-1.webp" >Koz Matik 1</option>
+                                                    <option value="uploads/products/kurutma-topu-3-lu-1.webp" >Kurutma Topu 3 Lu 1</option>
+                                                    <option value="uploads/products/kyre-3-lu-temizlik-bezi-1.webp" >Kyre 3 Lu Temizlik Bezi 1</option>
+                                                    <option value="uploads/products/kyre-guclu-sunger-1.webp" >Kyre Guclu Sunger 1</option>
+                                                    <option value="uploads/products/led-lamba-sarjli-kahve-kosesi-led-1.webp" >Led Lamba Sarjli Kahve Kosesi Led 1</option>
+                                                    <option value="uploads/products/led-lamba-sarjli-kahve-kosesi-led-2.webp" >Led Lamba Sarjli Kahve Kosesi Led 2</option>
+                                                    <option value="uploads/products/leke-tanimaz-yer-bezi-40-60-1.webp" >Leke Tanimaz Yer Bezi 40 60 1</option>
+                                                    <option value="uploads/products/leke-tanimaz-yer-bezi-40-60-2.webp" >Leke Tanimaz Yer Bezi 40 60 2</option>
+                                                    <option value="uploads/products/limon-sikacagi-dokum-chef-star-1.webp" >Limon Sikacagi Dokum Chef Star 1</option>
+                                                    <option value="uploads/products/lotus-seffaf-bant-cift-tarafli-2-metre-lts-bnd06-1.webp" >Lotus Seffaf Bant Cift Tarafli 2 Metre Lts Bnd06 1</option>
+                                                    <option value="uploads/products/maas-baton-kek-kalibi-1.webp" >Maas Baton Kek Kalibi 1</option>
+                                                    <option value="uploads/products/maas-kareatom-tart-kek-kalibi-gold-1.webp" >Maas Kareatom Tart Kek Kalibi Gold 1</option>
+                                                    <option value="uploads/products/maas-yildiz-kek-kalibi-dokum-1.webp" >Maas Yildiz Kek Kalibi Dokum 1</option>
+                                                    <option value="uploads/products/magic-bez-1.webp" >Magic Bez 1</option>
+                                                    <option value="uploads/products/makine-dolap-ayagi-sabitleyici-titresim-onleyici-4-adet-1.webp" >Makine Dolap Ayagi Sabitleyici Titresim Onleyici 4 Adet 1</option>
+                                                    <option value="uploads/products/mandalli-mop-mor-1.webp" >Mandalli Mop Mor 1</option>
+                                                    <option value="uploads/products/mandalli-mop-mor-2.webp" >Mandalli Mop Mor 2</option>
+                                                    <option value="uploads/products/manikur-seti-makas-cimbiz-torpu-1.webp" >Manikur Seti Makas Cimbiz Torpu 1</option>
+                                                    <option value="uploads/products/manti-kesici-best-1.webp" >Manti Kesici Best 1</option>
+                                                    <option value="uploads/products/masa-ortusu-pamuklu-kumas-170170-cm-bordo-1.webp" >Masa Ortusu Pamuklu Kumas 170170 Cm Bordo 1</option>
+                                                    <option value="uploads/products/masa-ortusu-pamuklu-kumas-170170-cm-kirmizi-1.webp" >Masa Ortusu Pamuklu Kumas 170170 Cm Kirmizi 1</option>
+                                                    <option value="uploads/products/masa-ortusu-pamuklu-kumas-170170-cm-mavi-1.webp" >Masa Ortusu Pamuklu Kumas 170170 Cm Mavi 1</option>
+                                                    <option value="uploads/products/masa-ortusu-pamuklu-kumas-170170-cm-sari-1.webp" >Masa Ortusu Pamuklu Kumas 170170 Cm Sari 1</option>
+                                                    <option value="uploads/products/masa-ortusu-pamuklu-kumas-170170-cm-siyah-1.webp" >Masa Ortusu Pamuklu Kumas 170170 Cm Siyah 1</option>
+                                                    <option value="uploads/products/masa-ortusu-pamuklu-kumas-170170-cm-yesil-1.webp" >Masa Ortusu Pamuklu Kumas 170170 Cm Yesil 1</option>
+                                                    <option value="uploads/products/mien-2-li-deterjanlik-1.webp" >Mien 2 Li Deterjanlik 1</option>
+                                                    <option value="uploads/products/mien-ekmeklik-ahsap-1.webp" >Mien Ekmeklik Ahsap 1</option>
+                                                    <option value="uploads/products/mien-ekmeklik-ahsap-2.webp" >Mien Ekmeklik Ahsap 2</option>
+                                                    <option value="uploads/products/mien-ekmeklik-ahsap-3.webp" >Mien Ekmeklik Ahsap 3</option>
+                                                    <option value="uploads/products/mien-sizdirmaz-kapakli-vakumlu-cam-saklama-kabi-1380-ml-1.webp" >Mien Sizdirmaz Kapakli Vakumlu Cam Saklama Kabi 1380 Ml 1</option>
+                                                    <option value="uploads/products/mini-boy-buzdolabi-poseti-500-adet-1.webp" >Mini Boy Buzdolabi Poseti 500 Adet 1</option>
+                                                    <option value="uploads/products/mini-cep-islak-mendil-8li-karma-renk-1.webp" >Mini Cep Islak Mendil 8li Karma Renk 1</option>
+                                                    <option value="uploads/products/miss-clean-3lu-tezgah-bezi-4040-cm-grili-1.webp" >Miss Clean 3lu Tezgah Bezi 4040 Cm Grili 1</option>
+                                                    <option value="uploads/products/miss-clean-3lu-tezgah-bezi-4040-cm-pembe-mavi-gri-1.webp" >Miss Clean 3lu Tezgah Bezi 4040 Cm Pembe Mavi Gri 1</option>
+                                                    <option value="uploads/products/miss-clean-cam-bezi-3-lu-1.webp" >Miss Clean Cam Bezi 3 Lu 1</option>
+                                                    <option value="uploads/products/miss-clean-click-mop-1.webp" >Miss Clean Click Mop 1</option>
+                                                    <option value="uploads/products/miss-clean-ikea-model-bulasik-mati-mikrofiber-1.webp" >Miss Clean Ikea Model Bulasik Mati Mikrofiber 1</option>
+                                                    <option value="uploads/products/miss-clean-kurulama-bezi-4060-cm-1.webp" >Miss Clean Kurulama Bezi 4060 Cm 1</option>
+                                                    <option value="uploads/products/miss-clean-telli-zor-kir-bezi-4040-cm-gri-1.webp" >Miss Clean Telli Zor Kir Bezi 4040 Cm Gri 1</option>
+                                                    <option value="uploads/products/miss-clean-telli-zor-kir-bezi-4040-cm-pembe-1.webp" >Miss Clean Telli Zor Kir Bezi 4040 Cm Pembe 1</option>
+                                                    <option value="uploads/products/miss-clean-utu-masasi-bezi-keceli-4-katmanli-lux-50140-cm-1.webp" >Miss Clean Utu Masasi Bezi Keceli 4 Katmanli Lux 50140 Cm 1</option>
+                                                    <option value="uploads/products/miss-clean-yeni-3-lu-bulasik-sungeri-1.webp" >Miss Clean Yeni 3 Lu Bulasik Sungeri 1</option>
+                                                    <option value="uploads/products/miss-clean-yer-bezi-5070-cm-1.webp" >Miss Clean Yer Bezi 5070 Cm 1</option>
+                                                    <option value="uploads/products/missclean-ayakkabi-yikama-cantasi-yeni-model-1.webp" >Missclean Ayakkabi Yikama Cantasi Yeni Model 1</option>
+                                                    <option value="uploads/products/missclean-temiz-su-ile-kirli-suyu-ayiran-mop-yeni-model-1.webp" >Missclean Temiz Su Ile Kirli Suyu Ayiran Mop Yeni Model 1</option>
+                                                    <option value="uploads/products/mop-askisi-1.webp" >Mop Askisi 1</option>
+                                                    <option value="uploads/products/muffin-kek-kalibi-12-gozlu-1.webp" >Muffin Kek Kalibi 12 Gozlu 1</option>
+                                                    <option value="uploads/products/muffin-kek-kalibi-silikon-kalpli-model-1.webp" >Muffin Kek Kalibi Silikon Kalpli Model 1</option>
+                                                    <option value="uploads/products/nioli-yag-1.webp" >Nioli Yag 1</option>
+                                                    <option value="uploads/products/okaliptus-11-parca-mutfak-seti-gri-1.webp" >Okaliptus 11 Parca Mutfak Seti Gri 1</option>
+                                                    <option value="uploads/products/okaliptus-11-parca-mutfak-seti-gri-2.webp" >Okaliptus 11 Parca Mutfak Seti Gri 2</option>
+                                                    <option value="uploads/products/okaliptus-11-parca-siyah-1.webp" >Okaliptus 11 Parca Siyah 1</option>
+                                                    <option value="uploads/products/okaliptus-11-parca-siyah-2.webp" >Okaliptus 11 Parca Siyah 2</option>
+                                                    <option value="uploads/products/okaliptus-6-li-spatula-kirmizi-1.webp" >Okaliptus 6 Li Spatula Kirmizi 1</option>
+                                                    <option value="uploads/products/okaliptus-6-li-spatula-set-gri-1.webp" >Okaliptus 6 Li Spatula Set Gri 1</option>
+                                                    <option value="uploads/products/okaliptus-6-li-spatula-seti-siyah-1.webp" >Okaliptus 6 Li Spatula Seti Siyah 1</option>
+                                                    <option value="uploads/products/okaliptus-celik-sapli-masa-gri-1.webp" >Okaliptus Celik Sapli Masa Gri 1</option>
+                                                    <option value="uploads/products/okaliptus-celik-sapli-masa-kirmizi-1.webp" >Okaliptus Celik Sapli Masa Kirmizi 1</option>
+                                                    <option value="uploads/products/okaliptus-celik-sapli-masa-mor-1.webp" >Okaliptus Celik Sapli Masa Mor 1</option>
+                                                    <option value="uploads/products/olcu-kasigi-4-lu-1.webp" >Olcu Kasigi 4 Lu 1</option>
+                                                    <option value="uploads/products/oto-kar-buz-onleyici-1.webp" >Oto Kar Buz Onleyici 1</option>
+                                                    <option value="uploads/products/oto-kar-buz-onleyici-2.webp" >Oto Kar Buz Onleyici 2</option>
+                                                    <option value="uploads/products/oybi-surmene-lux-4-lu-kasap-bicak-seti-1.webp" >Oybi Surmene Lux 4 Lu Kasap Bicak Seti 1</option>
+                                                    <option value="uploads/products/ozkanlar-cift-vernikli-oyacak-1.webp" >Ozkanlar Cift Vernikli Oyacak 1</option>
+                                                    <option value="uploads/products/panda-cop-kovasi-kucuk-1.webp" >Panda Cop Kovasi Kucuk 1</option>
+                                                    <option value="uploads/products/pankek-porsiyonlayici-1.webp" >Pankek Porsiyonlayici 1</option>
+                                                    <option value="uploads/products/pankek-tavasi-1.webp" >Pankek Tavasi 1</option>
+                                                    <option value="uploads/products/pano-jumbo-masa-ortusu-leke-tutmaz-polyester-jakarli-luks-beyaz-160-x-220-cm-1.webp" >Pano Jumbo Masa Ortusu Leke Tutmaz Polyester Jakarli Luks Beyaz 160 X 220 Cm 1</option>
+                                                    <option value="uploads/products/paslanmaz-celik-24-cm-dolma-altligi-1.webp" >Paslanmaz Celik 24 Cm Dolma Altligi 1</option>
+                                                    <option value="uploads/products/paslanmaz-celik-sarma-dolma-altligi-040-mm-1kalite-430-paslanmaz-celik-22-cm-1.webp" >Paslanmaz Celik Sarma Dolma Altligi 040 Mm 1kalite 430 Paslanmaz Celik 22 Cm 1</option>
+                                                    <option value="uploads/products/paslanmaz-gumus-renk-servis-kasigi-kucuk-21-cm-1.webp" >Paslanmaz Gumus Renk Servis Kasigi Kucuk 21 Cm 1</option>
+                                                    <option value="uploads/products/pasta-dekorasyon-seti-1.webp" >Pasta Dekorasyon Seti 1</option>
+                                                    <option value="uploads/products/pasta-dekorasyon-seti-2.webp" >Pasta Dekorasyon Seti 2</option>
+                                                    <option value="uploads/products/pella-8-li-genel-temizlik-bezi-1.webp" >Pella 8 Li Genel Temizlik Bezi 1</option>
+                                                    <option value="uploads/products/pella-active-ithal-3lu-mikrofiber-temizlik-bezi-40x60-cm-1.webp" >Pella Active Ithal 3lu Mikrofiber Temizlik Bezi 40x60 Cm 1</option>
+                                                    <option value="uploads/products/pella-luks-oda-ve-kumas-parfumu-kalici-ferah-koku-24-saat-etkili-rose-paris-250-ml-1.webp" >Pella Luks Oda Ve Kumas Parfumu Kalici Ferah Koku 24 Saat Etkili Rose Paris 250 Ml 1</option>
+                                                    <option value="uploads/products/pelus-sicak-su-torbasi-buyuk-1.webp" >Pelus Sicak Su Torbasi Buyuk 1</option>
+                                                    <option value="uploads/products/perde-led-1.webp" >Perde Led 1</option>
+                                                    <option value="uploads/products/perotti-lisboa-4lu-su-bardagi-seti-1.webp" >Perotti Lisboa 4lu Su Bardagi Seti 1</option>
+                                                    <option value="uploads/products/perotti-mermer-sivi-sabunluk-1.webp" >Perotti Mermer Sivi Sabunluk 1</option>
+                                                    <option value="uploads/products/pilav-ve-helva-sekillendirici-2li-1.webp" >Pilav Ve Helva Sekillendirici 2li 1</option>
+                                                    <option value="uploads/products/pizza-kesici-karma-renk-1.webp" >Pizza Kesici Karma Renk 1</option>
+                                                    <option value="uploads/products/pofuduk-bez-yeni-model-1.webp" >Pofuduk Bez Yeni Model 1</option>
+                                                    <option value="uploads/products/pofuduk-bez-yeni-model-2.webp" >Pofuduk Bez Yeni Model 2</option>
+                                                    <option value="uploads/products/popular-strec-tabak-bonesi-100-adet-1.webp" >Popular Strec Tabak Bonesi 100 Adet 1</option>
+                                                    <option value="uploads/products/pratik-un-elegi-1.webp" >Pratik Un Elegi 1</option>
+                                                    <option value="uploads/products/radyo-301-model-ledli-solarli-fenerli-1.webp" >Radyo 301 Model Ledli Solarli Fenerli 1</option>
+                                                    <option value="uploads/products/radyo-301-model-ledli-solarli-fenerli-2.webp" >Radyo 301 Model Ledli Solarli Fenerli 2</option>
+                                                    <option value="uploads/products/ramazan-buyuk-boy-mextal-kubbe-1.webp" >Ramazan Buyuk Boy Mextal Kubbe 1</option>
+                                                    <option value="uploads/products/ramazan-ledi-1.webp" >Ramazan Ledi 1</option>
+                                                    <option value="uploads/products/ramazan-orta-boy-mextal-kubbe-1.webp" >Ramazan Orta Boy Mextal Kubbe 1</option>
+                                                    <option value="uploads/products/ramazan-tek-ay-model-1.webp" >Ramazan Tek Ay Model 1</option>
+                                                    <option value="uploads/products/rambo-raf-beyaz-1.webp" >Rambo Raf Beyaz 1</option>
+                                                    <option value="uploads/products/renhua-mikrofiber-banyo-dus-peeling-masaj-kesesi-1.webp" >Renhua Mikrofiber Banyo Dus Peeling Masaj Kesesi 1</option>
+                                                    <option value="uploads/products/sabunluk-2-li-beyaz-cam-1.webp" >Sabunluk 2 Li Beyaz Cam 1</option>
+                                                    <option value="uploads/products/sabunluk-2-li-beyaz-cam-2.webp" >Sabunluk 2 Li Beyaz Cam 2</option>
+                                                    <option value="uploads/products/sandalye-ayak-papucu-4-lu-1.webp" >Sandalye Ayak Papucu 4 Lu 1</option>
+                                                    <option value="uploads/products/sapli-koltuk-temizleyici-1.webp" >Sapli Koltuk Temizleyici 1</option>
+                                                    <option value="uploads/products/sarimsak-ezici-garlic-press-1.webp" >Sarimsak Ezici Garlic Press 1</option>
+                                                    <option value="uploads/products/sarjli-ayak-torpusu-1.webp" >Sarjli Ayak Torpusu 1</option>
+                                                    <option value="uploads/products/sarjli-masaj-aleti-gercek-el-hisli-1.webp" >Sarjli Masaj Aleti Gercek El Hisli 1</option>
+                                                    <option value="uploads/products/sebze-haslama-aparati-1.webp" >Sebze Haslama Aparati 1</option>
+                                                    <option value="uploads/products/sebze-kurutma-filesi-1.webp" >Sebze Kurutma Filesi 1</option>
+                                                    <option value="uploads/products/sebze-kurutma-filesi-2.webp" >Sebze Kurutma Filesi 2</option>
+                                                    <option value="uploads/products/sebze-kurutma-filesi-3.webp" >Sebze Kurutma Filesi 3</option>
+                                                    <option value="uploads/products/semsiye-karma-renk-1.webp" >Semsiye Karma Renk 1</option>
+                                                    <option value="uploads/products/seyahat-seti-1.webp" >Seyahat Seti 1</option>
+                                                    <option value="uploads/products/shafer-3-lu-tencere-seti-1.webp" >Shafer 3 Lu Tencere Seti 1</option>
+                                                    <option value="uploads/products/sihirli-karakus-kese-1.webp" >Sihirli Karakus Kese 1</option>
+                                                    <option value="uploads/products/silikon-bakim-eldiveni-1.webp" >Silikon Bakim Eldiveni 1</option>
+                                                    <option value="uploads/products/silikon-cekpasli-firca-xxl-sap-1.webp" >Silikon Cekpasli Firca Xxl Sap 1</option>
+                                                    <option value="uploads/products/silikon-corap-ayak-bakim-corabi-cift-esnek-kalin-1.webp" >Silikon Corap Ayak Bakim Corabi Cift Esnek Kalin 1</option>
+                                                    <option value="uploads/products/silikon-paspas-koseli-5070-cm-gri-1.webp" >Silikon Paspas Koseli 5070 Cm Gri 1</option>
+                                                    <option value="uploads/products/silikon-suzgecli-koku-giderici-koyugri-1.webp" >Silikon Suzgecli Koku Giderici Koyugri 1</option>
+                                                    <option value="uploads/products/silikon-suzgecli-koku-giderici-siyah-1.webp" >Silikon Suzgecli Koku Giderici Siyah 1</option>
+                                                    <option value="uploads/products/silver-home-mikrofiber-bez-super-emici-arac-kurulama-bezi-gri-50x70-cm-390gsm-1.webp" >Silver Home Mikrofiber Bez Super Emici Arac Kurulama Bezi Gri 50x70 Cm 390gsm 1</option>
+                                                    <option value="uploads/products/silverhome-55x105-cm-vileda-mop-super-emici-1.webp" >Silverhome 55x105 Cm Vileda Mop Super Emici 1</option>
+                                                    <option value="uploads/products/siyah-derin-meyvelik-yuvarlak-1.webp" >Siyah Derin Meyvelik Yuvarlak 1</option>
+                                                    <option value="uploads/products/siyah-derin-meyvelik-yuvarlak-2.webp" >Siyah Derin Meyvelik Yuvarlak 2</option>
+                                                    <option value="uploads/products/solingen-celik-cirpici-1.webp" >Solingen Celik Cirpici 1</option>
+                                                    <option value="uploads/products/solingen-cimbiz-1.webp" >Solingen Cimbiz 1</option>
+                                                    <option value="uploads/products/solingen-el-rondosu-hand-chopper-karisik-renk-gelir-1.webp" >Solingen El Rondosu Hand Chopper Karisik Renk Gelir 1</option>
+                                                    <option value="uploads/products/solingen-gunluk-kullanim-bicagi-tirtiksiz-1325-cm-1.webp" >Solingen Gunluk Kullanim Bicagi Tirtiksiz 1325 Cm 1</option>
+                                                    <option value="uploads/products/solingen-kasap-bicagi-6-inc-1.webp" >Solingen Kasap Bicagi 6 Inc 1</option>
+                                                    <option value="uploads/products/solingen-kesim-levhasi-1.webp" >Solingen Kesim Levhasi 1</option>
+                                                    <option value="uploads/products/solingen-meyve-bicagi-6li-mermer-siyah-1.webp" >Solingen Meyve Bicagi 6li Mermer Siyah 1</option>
+                                                    <option value="uploads/products/solingen-meyve-bicagi-6li-simli-fusya-1.webp" >Solingen Meyve Bicagi 6li Simli Fusya 1</option>
+                                                    <option value="uploads/products/solingen-meyve-bicagi-6li-simli-gold-1.webp" >Solingen Meyve Bicagi 6li Simli Gold 1</option>
+                                                    <option value="uploads/products/solingen-meyve-bicagi-6li-simli-kirmizi-1.webp" >Solingen Meyve Bicagi 6li Simli Kirmizi 1</option>
+                                                    <option value="uploads/products/solingen-meyve-bicagi-6li-simli-lacivert-1.webp" >Solingen Meyve Bicagi 6li Simli Lacivert 1</option>
+                                                    <option value="uploads/products/solingen-meyve-bicagi-6li-simli-mor-1.webp" >Solingen Meyve Bicagi 6li Simli Mor 1</option>
+                                                    <option value="uploads/products/solingen-meyve-bicagi-6li-simli-siyah-1.webp" >Solingen Meyve Bicagi 6li Simli Siyah 1</option>
+                                                    <option value="uploads/products/solingen-meyve-bicagi-6li-simli-yesil-1.webp" >Solingen Meyve Bicagi 6li Simli Yesil 1</option>
+                                                    <option value="uploads/products/solingen-mikro-bicak-orjinal-mat-model-beyaz-1.webp" >Solingen Mikro Bicak Orjinal Mat Model Beyaz 1</option>
+                                                    <option value="uploads/products/solingen-mikro-bicak-orjinal-mat-model-gri-1.webp" >Solingen Mikro Bicak Orjinal Mat Model Gri 1</option>
+                                                    <option value="uploads/products/solingen-mikro-bicak-orjinal-mat-model-kirmizi-1.webp" >Solingen Mikro Bicak Orjinal Mat Model Kirmizi 1</option>
+                                                    <option value="uploads/products/solingen-mikro-bicak-orjinal-mat-model-mavi-1.webp" >Solingen Mikro Bicak Orjinal Mat Model Mavi 1</option>
+                                                    <option value="uploads/products/solingen-mikro-bicak-orjinal-mat-model-mor-1.webp" >Solingen Mikro Bicak Orjinal Mat Model Mor 1</option>
+                                                    <option value="uploads/products/solingen-mikro-bicak-orjinal-mat-model-pembe-1.webp" >Solingen Mikro Bicak Orjinal Mat Model Pembe 1</option>
+                                                    <option value="uploads/products/solingen-mikro-bicak-orjinal-mat-model-sari-1.webp" >Solingen Mikro Bicak Orjinal Mat Model Sari 1</option>
+                                                    <option value="uploads/products/solingen-mikro-bicak-orjinal-mat-model-siyah-1.webp" >Solingen Mikro Bicak Orjinal Mat Model Siyah 1</option>
+                                                    <option value="uploads/products/solingen-sapan-soyacak-orjinal-simli-1-1.webp" >Solingen Sapan Soyacak Orjinal Simli 1 1</option>
+                                                    <option value="uploads/products/solingen-sapan-soyacak-orjinal-simli-1.webp" >Solingen Sapan Soyacak Orjinal Simli 1</option>
+                                                    <option value="uploads/products/solingen-torpu-1.webp" >Solingen Torpu 1</option>
+                                                    <option value="uploads/products/solingen-yan-soyacak-orjinal-simli-1.webp" >Solingen Yan Soyacak Orjinal Simli 1</option>
+                                                    <option value="uploads/products/somineli-radyo-everton-1.webp" >Somineli Radyo Everton 1</option>
+                                                    <option value="uploads/products/stanley-887-ml-ustten-tutmali-1.webp" >Stanley 887 Ml Ustten Tutmali 1</option>
+                                                    <option value="uploads/products/stanley-termos-118-yandan-kulplu-1.webp" >Stanley Termos 118 Yandan Kulplu 1</option>
+                                                    <option value="uploads/products/star-master-renkli-yildizli-gokyuzu-projeksiyon-gece-lambasi-1.webp" >Star Master Renkli Yildizli Gokyuzu Projeksiyon Gece Lambasi 1</option>
+                                                    <option value="uploads/products/strec-film-kesici-1.webp" >Strec Film Kesici 1</option>
+                                                    <option value="uploads/products/strec-film-kesici-2.webp" >Strec Film Kesici 2</option>
+                                                    <option value="uploads/products/strec-film-kesici-3.webp" >Strec Film Kesici 3</option>
+                                                    <option value="uploads/products/su-emen-paspas-gri-40-60-1.webp" >Su Emen Paspas Gri 40 60 1</option>
+                                                    <option value="uploads/products/sunum-kagidi-eski-gazate-gorunumlu-1.webp" >Sunum Kagidi Eski Gazate Gorunumlu 1</option>
+                                                    <option value="uploads/products/sunum-tepsisi-kelebekli-1.webp" >Sunum Tepsisi Kelebekli 1</option>
+                                                    <option value="uploads/products/super-chooper-rondo-1.webp" >Super Chooper Rondo 1</option>
+                                                    <option value="uploads/products/super-chooper-rondo-2.webp" >Super Chooper Rondo 2</option>
+                                                    <option value="uploads/products/super-chooper-rondo-3.webp" >Super Chooper Rondo 3</option>
+                                                    <option value="uploads/products/super-chooper-rondo-4.webp" >Super Chooper Rondo 4</option>
+                                                    <option value="uploads/products/super-chooper-rondo-5.webp" >Super Chooper Rondo 5</option>
+                                                    <option value="uploads/products/super-chooper-rondo-6.webp" >Super Chooper Rondo 6</option>
+                                                    <option value="uploads/products/tashan-dokum-dahan-set-1.webp" >Tashan Dokum Dahan Set 1</option>
+                                                    <option value="uploads/products/tek-kullanimlik-jelli-kulluk-25li-1.webp" >Tek Kullanimlik Jelli Kulluk 25li 1</option>
+                                                    <option value="uploads/products/temizlenebilir-renkli-cocuk-resim-defteri-silinebilen-boyama-kiti-2-islak-mendil-boya-kalemi-hediyeli-1.webp" >Temizlenebilir Renkli Cocuk Resim Defteri Silinebilen Boyama Kiti 2 Islak Mendil Boya Kalemi Hediyeli 1</option>
+                                                    <option value="uploads/products/temizlik-rulosu-okaliptus-1.webp" >Temizlik Rulosu Okaliptus 1</option>
+                                                    <option value="uploads/products/tohana-rende-20-cm-bambu-sapli-1.webp" >Tohana Rende 20 Cm Bambu Sapli 1</option>
+                                                    <option value="uploads/products/top-atakli-sunumluk-1.webp" >Top Atakli Sunumluk 1</option>
+                                                    <option value="uploads/products/top-uclu-cirpici-1.webp" >Top Uclu Cirpici 1</option>
+                                                    <option value="uploads/products/top-uclu-cirpici-2.webp" >Top Uclu Cirpici 2</option>
+                                                    <option value="uploads/products/turta-kek-kalibi-1.webp" >Turta Kek Kalibi 1</option>
+                                                    <option value="uploads/products/turta-tart-kek-kalibi-yuvarlak-yapismaz-1.webp" >Turta Tart Kek Kalibi Yuvarlak Yapismaz 1</option>
+                                                    <option value="uploads/products/ustten-basmali-buz-kalibi-1.webp" >Ustten Basmali Buz Kalibi 1</option>
+                                                    <option value="uploads/products/utu-altligi-tabanlik-yanmaz-yapisma-yapmaz-1kalite-1.webp" >Utu Altligi Tabanlik Yanmaz Yapisma Yapmaz 1kalite 1</option>
+                                                    <option value="uploads/products/vakumlu-luks-manyetik-vantuz-telefon-standi-360-derece-super-vantuz-ozellikli-demir-mekanizma-1.webp" >Vakumlu Luks Manyetik Vantuz Telefon Standi 360 Derece Super Vantuz Ozellikli Demir Mekanizma 1</option>
+                                                    <option value="uploads/products/valetta-alamos-ekstra-yapiskanli-tuy-toplayici-12-paket-yapiskanli-1.webp" >Valetta Alamos Ekstra Yapiskanli Tuy Toplayici 12 Paket Yapiskanli 1</option>
+                                                    <option value="uploads/products/valetta-drongo-6-li-spatula-set-siyah-1.webp" >Valetta Drongo 6 Li Spatula Set Siyah 1</option>
+                                                    <option value="uploads/products/valetta-gri-3-lu-set-kepce-pilav-derin-kasik-1.webp" >Valetta Gri 3 Lu Set Kepce Pilav Derin Kasik 1</option>
+                                                    <option value="uploads/products/valetta-gri-3-lu-set-kepce-pilav-derin-kasik-2.webp" >Valetta Gri 3 Lu Set Kepce Pilav Derin Kasik 2</option>
+                                                    <option value="uploads/products/valetta-gri-3-lu-set-kepce-pilav-derin-kasik-3.webp" >Valetta Gri 3 Lu Set Kepce Pilav Derin Kasik 3</option>
+                                                    <option value="uploads/products/valetta-indigo-5-li-renkli-bambu-silikon-spatula-seti-uzun-26-cm-1.webp" >Valetta Indigo 5 Li Renkli Bambu Silikon Spatula Seti Uzun 26 Cm 1</option>
+                                                    <option value="uploads/products/valetta-kirmizi-3-lu-set-pilav-kepce-derin-kasik-1.webp" >Valetta Kirmizi 3 Lu Set Pilav Kepce Derin Kasik 1</option>
+                                                    <option value="uploads/products/valetta-kirmizi-3-lu-set-pilav-kepce-derin-kasik-2.webp" >Valetta Kirmizi 3 Lu Set Pilav Kepce Derin Kasik 2</option>
+                                                    <option value="uploads/products/valetta-kirmizi-3-lu-set-pilav-kepce-derin-kasik-3.webp" >Valetta Kirmizi 3 Lu Set Pilav Kepce Derin Kasik 3</option>
+                                                    <option value="uploads/products/valetta-pilav-kasigi-siyah-1.webp" >Valetta Pilav Kasigi Siyah 1</option>
+                                                    <option value="uploads/products/valetta-salvatore-10-parca-mutfak-seti-siyah-renk-1.webp" >Valetta Salvatore 10 Parca Mutfak Seti Siyah Renk 1</option>
+                                                    <option value="uploads/products/valetta-siyah-3-lu-set-pilav-kepce-derin-kasik-1.webp" >Valetta Siyah 3 Lu Set Pilav Kepce Derin Kasik 1</option>
+                                                    <option value="uploads/products/valetta-siyah-3-lu-set-pilav-kepce-derin-kasik-2.webp" >Valetta Siyah 3 Lu Set Pilav Kepce Derin Kasik 2</option>
+                                                    <option value="uploads/products/valetta-siyah-3-lu-set-pilav-kepce-derin-kasik-3.webp" >Valetta Siyah 3 Lu Set Pilav Kepce Derin Kasik 3</option>
+                                                    <option value="uploads/products/valletta-derin-kasik-kirmizi-1.webp" >Valletta Derin Kasik Kirmizi 1</option>
+                                                    <option value="uploads/products/valletta-fugazi-5-parca-gri-renk-1.webp" >Valletta Fugazi 5 Parca Gri Renk 1</option>
+                                                    <option value="uploads/products/valletta-lingo-bambu-sapli-5-parca-silikon-mutfak-pisirme-gerecleri-seti-gri-1.webp" >Valletta Lingo Bambu Sapli 5 Parca Silikon Mutfak Pisirme Gerecleri Seti Gri 1</option>
+                                                    <option value="uploads/products/valletta-maestro-akilli-yag-olcer-tarti-beyaz-1.webp" >Valletta Maestro Akilli Yag Olcer Tarti Beyaz 1</option>
+                                                    <option value="uploads/products/valletta-maestro-pil-hediyeli-dijital-baskul-yag-su-kas-vucut-kitle-endeksi-kilo-siyah-1.webp" >Valletta Maestro Pil Hediyeli Dijital Baskul Yag Su Kas Vucut Kitle Endeksi Kilo Siyah 1</option>
+                                                    <option value="uploads/products/valletta-papilon-kavanoz-kapagi-acacagi-1.webp" >Valletta Papilon Kavanoz Kapagi Acacagi 1</option>
+                                                    <option value="uploads/products/valletta-silikon-derin-kasik-gri-1.webp" >Valletta Silikon Derin Kasik Gri 1</option>
+                                                    <option value="uploads/products/valletta-silikon-derin-kasik-siyah-1.webp" >Valletta Silikon Derin Kasik Siyah 1</option>
+                                                    <option value="uploads/products/valletta-silikon-kepce-gri-1.webp" >Valletta Silikon Kepce Gri 1</option>
+                                                    <option value="uploads/products/valletta-silikon-kepce-kirmizi-1.webp" >Valletta Silikon Kepce Kirmizi 1</option>
+                                                    <option value="uploads/products/valletta-silikon-kepce-siyah-1.webp" >Valletta Silikon Kepce Siyah 1</option>
+                                                    <option value="uploads/products/valletta-silikon-pilav-kasigi-gri-1.webp" >Valletta Silikon Pilav Kasigi Gri 1</option>
+                                                    <option value="uploads/products/valletta-silikon-pilav-kasigi-kirmizi-1.webp" >Valletta Silikon Pilav Kasigi Kirmizi 1</option>
+                                                    <option value="uploads/products/valletta-silikon-pilav-kasigi-siyah-1.webp" >Valletta Silikon Pilav Kasigi Siyah 1</option>
+                                                    <option value="uploads/products/valletta-tiftik-makinasi-1.webp" >Valletta Tiftik Makinasi 1</option>
+                                                    <option value="uploads/products/welsoft-luks-kumas-kaydirmaz-koltuk-ortusu-renkleri-not-kismina-yazabilirsiniz-1.webp" >Welsoft Luks Kumas Kaydirmaz Koltuk Ortusu Renkleri Not Kismina Yazabilirsiniz 1</option>
+                                                    <option value="uploads/products/welsoft-luks-kumas-kaydirmaz-koltuk-ortusu-renkleri-not-kismina-yazabilirsiniz-2.webp" >Welsoft Luks Kumas Kaydirmaz Koltuk Ortusu Renkleri Not Kismina Yazabilirsiniz 2</option>
+                                                    <option value="uploads/products/welsoft-luks-kumas-kaydirmaz-koltuk-ortusu-renkleri-not-kismina-yazabilirsiniz-3.webp" >Welsoft Luks Kumas Kaydirmaz Koltuk Ortusu Renkleri Not Kismina Yazabilirsiniz 3</option>
+                                                    <option value="uploads/products/welsoft-luks-kumas-kaydirmaz-koltuk-ortusu-renkleri-not-kismina-yazabilirsiniz-4.webp" >Welsoft Luks Kumas Kaydirmaz Koltuk Ortusu Renkleri Not Kismina Yazabilirsiniz 4</option>
+                                                    <option value="uploads/products/welsoft-luks-kumas-kaydirmaz-koltuk-ortusu-renkleri-not-kismina-yazabilirsiniz-5.webp" >Welsoft Luks Kumas Kaydirmaz Koltuk Ortusu Renkleri Not Kismina Yazabilirsiniz 5</option>
+                                                    <option value="uploads/products/yanmaz-firin-eldiveni-1.webp" >Yanmaz Firin Eldiveni 1</option>
+                                                    <option value="uploads/products/yeni-model-termos-canta-1.webp" >Yeni Model Termos Canta 1</option>
+                                                    <option value="uploads/products/yogurt-filtresi-1.webp" >Yogurt Filtresi 1</option>
+                                                    <option value="uploads/products/yuvarlak-2li-tepsi-1.webp" >Yuvarlak 2li Tepsi 1</option>
+                                                    <option value="uploads/products/zena-sac-tava-34-cm-1.webp" >Zena Sac Tava 34 Cm 1</option>
+                                            </select>
+                </div>
+
+                <div style="margin-bottom:12px;">
+                    <label style="display:block;font-size:0.8rem;font-weight:600;margin-bottom:4px;color:var(--color-text-main);">Veya Görsel Yükle</label>
+                    <input type="file" name="image_upload" accept="image/*" style="width:100%;font-size:0.85rem;padding:6px 0;">
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:0.8rem;font-weight:600;margin-bottom:4px;color:var(--color-text-main);">Veya Özel Görsel Yolu</label>
+                    <input type="text" name="custom_image_url" value="" placeholder="assets/images/..." class="admin-field-ctrl" style="padding:8px 10px;font-size:0.85rem;">
+                </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;font-size:0.95rem;font-weight:600;min-height:44px;">
+                    Ürünü Kataloğa Ekle                </button>
+                <a href="products.html" class="btn btn-outline" style="width:100%;text-align:center;padding:10px;font-size:0.85rem;min-height:42px;">İptal</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+        </div>
+    </main>
+    <footer style="background:#ffffff;border-top:1px solid #e5e0d8;padding:16px 0;font-size:0.8rem;color:#717a74;margin-top:auto;">
+        <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <span>&copy; 2026 Sinemle Pratik Yaşam &bull; Yönetim Paneli</span>
+            <span>Designed &amp; Developed by <a href="https://www.linkedin.com/in/yusufodcglu" target="_blank" rel="noopener noreferrer" style="color:var(--color-brand);text-decoration:none;font-weight:600;">Yusuf Ege Odacıoğlu</a></span>
+        </div>
+    </footer>
+        <script src="../assets/js/main.min.js?v=1795980572" defer></script>
+    <script>
+        (function () {
+            var toggle = document.getElementById('adminNavToggle');
+            var menu = document.getElementById('adminNavMenu');
+            if (!toggle || !menu) return;
+            toggle.addEventListener('click', function () {
+                var open = menu.classList.toggle('is-open');
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                var svg = toggle.querySelector('svg');
+                if (svg) {
+                    svg.innerHTML = open
+                        ? '<path d="M18 6L6 18M6 6l12 12"/>'
+                        : '<path d="M4 6h16M4 12h16M4 18h16"/>';
+                }
+            });
+        })();
+    </script>
+<script>
+window.STATIC_ADMIN_PAGE = "product-edit";
+</script>
+<script src="../assets/js/admin-data.js?v=20261129204802" defer></script>
+<script src="../assets/js/admin-preview.min.js?v=20261129204802" defer></script>
+</body>
+</html>
+
+
